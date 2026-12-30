@@ -2,12 +2,14 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="c03e0f0c58">
-<title>Polo</title>
+<meta name="version" content="5126beeee1">
+<title>Marco</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="Polo">
+<meta name="apple-mobile-web-app-title" content="Marco">
 <!-- OpenStreetMap exige l'origine du site ; on n'envoie rien de plus -->
 <meta name="referrer" content="strict-origin">
 <style>/* Leaflet 1.9.4, licence BSD-2 */
@@ -858,7 +860,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 </div>
 
 <div id="login" class="over center hide">
-  <h1 id="lt">Polo</h1>
+  <h1 id="lt">Marco</h1>
   <p id="lmsg">À faire une seule fois par appareil. L'écran pilotera ensuite la musique de ton téléphone.</p>
   <div id="l-web">
     <button class="big" id="pair">Connecter l'iPad</button>
@@ -873,14 +875,14 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 
 <div id="qr" class="over center hide">
   <h1>Montre ce code à l'iPad</h1>
-  <p>Sur l'iPad, touche « Photographier le code ». S'il n'a pas encore l'icône Polo, vise plutôt avec son appareil photo. Ne partage pas ce code : il donne accès à ta lecture Spotify.</p>
+  <p>Sur l'iPad, touche « Photographier le code ». S'il n'a pas encore l'icône Marco, vise plutôt avec son appareil photo. Ne partage pas ce code : il donne accès à ta lecture Spotify.</p>
   <div id="qrbox"></div>
   <button class="small" id="qrend">Terminé</button>
 </div>
 
 <div id="inst" class="over center hide">
   <h1>Presque fini</h1>
-  <p>Touche Partager, puis « Sur l'écran d'accueil ». Ensuite, lance Polo depuis la nouvelle icône.</p>
+  <p>Touche Partager, puis « Sur l'écran d'accueil ». Ensuite, lance Marco depuis la nouvelle icône.</p>
   <button class="small" id="here">L'icône ne marche pas ? Utiliser ici, dans Safari</button>
 </div>
 
@@ -1055,7 +1057,7 @@ function Car3D(canvas, model) {
   var IPAD = navigator.standalone === true || /iPad/.test(navigator.userAgent);
   function askLogin(m, web) {
     var ipad = IPAD && !web;
-    $('lt').textContent = ipad ? "Connecte l'iPad" : 'Polo';
+    $('lt').textContent = ipad ? "Connecte l'iPad" : 'Marco';
     if (m) { $('lmsg').textContent = m; } else if (ipad) { $('lmsg').textContent = 'À faire une seule fois, avec ton téléphone.'; }
     if (ipad && !$('qr1').firstChild) { $('qr1').appendChild(qrImage(REDIRECT + '#ipad', 'M')); }
     show('l-ipad', ipad); show('l-web', !ipad); show('login', true);
