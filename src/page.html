@@ -23,22 +23,32 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 #app { position: fixed; top: 0; right: 0; bottom: 0; left: 0; }
 #car, #player, #main, #dock { position: absolute; }
 #dock { left: 0; right: 0; bottom: 0; height: 96px; }
-#car { left: 0; top: 0; bottom: 348px; width: 348px; }
-#player { left: 0; bottom: 96px; width: 348px; height: 252px; }
+#car { left: 0; top: 0; bottom: 296px; width: 348px; }
+#player { left: 12px; bottom: 108px; width: 324px; height: 180px; }
+#left { position: absolute; left: 0; top: 0; bottom: 96px; width: 348px; background: #fafbfc; }
 #main { left: 348px; right: 0; top: 0; bottom: 96px; }
-[data-view=music] #player { top: 0; width: 50%; height: auto; }
+[data-view=music] #player { left: 0; top: 0; bottom: 96px; width: 50%; height: auto; }
 [data-view=music] #main { left: 50%; }
-#car { background: #fff; min-width: 0; min-height: 0; overflow: hidden; }
-[data-view=music] #car { display: none; }
-#scene { position: absolute; left: 0; bottom: 0; width: 100%; height: 76%; display: block; }
+#car { overflow: hidden; }
+[data-view=music] #car, [data-view=music] #left { display: none; }
+#car3d { position: absolute; left: 0; top: 96px; bottom: 110px; width: 100%; height: calc(100% - 206px); display: block; touch-action: none; }
+#sig { position: absolute; top: 16px; right: 16px; font-size: 16px; color: #58626d; z-index: 1; }
+#sig i { display: inline-block; width: 10px; height: 10px; border-radius: 5px; background: #a9b2bb; margin-right: 7px; } #sig.ok i { background: #1f9d55; } #sig.mid i { background: #d98a00; }
+#sig b { font-weight: 500; }
+#name { position: absolute; left: 0; right: 0; bottom: 88px; text-align: center; font-size: 17px; font-weight: 600; color: #6d7782; }
+#stats { position: absolute; left: 12px; right: 12px; bottom: 0; height: 78px; display: flex; }
+#stats div { flex: 1; min-width: 0; background: #eef0f3; border-radius: 14px; padding: 11px 0 0 12px; margin-left: 8px; } #stats div:first-child { margin-left: 0; }
+#stats span, #stats p { font-size: 15px; color: #58626d; white-space: nowrap; } #stats b { font-size: 25px; font-weight: 600; color: #14171a; font-variant-numeric: tabular-nums; }
 #player { background: #fff; padding: 32px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-width: 0; min-height: 0; }
 #cover { width: 340px; height: 340px; border-radius: 16px; background: #e4e7eb center / cover no-repeat; flex: none; }
 #info { width: 100%; text-align: center; }
 /* Petit lecteur, vue Carte */
-[data-view=map] #player { display: grid; grid-template-columns: 84px minmax(0, 1fr); grid-template-rows: auto 6px auto; grid-column-gap: 16px; grid-row-gap: 18px; align-content: center; align-items: center; padding: 16px 24px; border-top: 1px solid #dde1e6; }
-[data-view=map] #cover { width: 84px; height: 84px; border-radius: 12px; }
+[data-view=map] #player { display: grid; grid-template-columns: 64px minmax(0, 1fr); grid-template-rows: auto 5px auto; grid-column-gap: 14px; grid-row-gap: 11px; align-content: center; align-items: center; padding: 12px 16px; background: #eef0f3; border-radius: 18px; }
+[data-view=map] #cover { width: 64px; height: 64px; border-radius: 11px; }
+[data-view=map] #track, [data-view=map] #bar { height: 5px; }
+[data-view=map] .ctl { width: 66px; height: 66px; margin: 0 10px; } [data-view=map] .ctl svg { width: 34px; height: 34px; }
 [data-view=map] #info { text-align: left; }
-[data-view=map] #title { font-size: 23px; } [data-view=map] #artist { font-size: 19px; }
+[data-view=map] #title { font-size: 21px; } [data-view=map] #artist { font-size: 18px; margin-top: 2px; min-height: 22px; }
 [data-view=map] #track, [data-view=map] #ctls { grid-column: 1 / 3; }
 #title, #artist { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #title { font-size: 27px; font-weight: 600; line-height: 1.25; }
@@ -60,8 +70,8 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 .mb svg { width: 32px; height: 32px; display: block; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 #center.on { color: #2f6fed; }
 #hud { position: absolute; top: 16px; left: 16px; right: 100px; z-index: 1; pointer-events: none; }
-#speed { position: absolute; top: 14px; left: 0; width: 100%; text-align: center; z-index: 1; }
-#kmh { font-size: 92px; font-weight: 600; line-height: 1; letter-spacing: -3px; font-variant-numeric: tabular-nums; }
+#speed { position: absolute; top: 14px; left: 0; width: 100%; text-align: center; z-index: 1; pointer-events: none; }
+#kmh { font-size: 88px; font-weight: 600; line-height: 1; letter-spacing: -3px; font-variant-numeric: tabular-nums; }
 #speed span { font-size: 20px; color: #58626d; }
 #gps { display: inline-block; background: #14171a; color: #fff; font-size: 20px; line-height: 1.3; padding: 14px 20px; border-radius: 18px; }
 #v-music h2 { font-size: 30px; font-weight: 600; padding: 28px 28px 12px; flex: none; }
@@ -90,19 +100,23 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 .leaflet-control-attribution { font-size: 12px; }
 @media (orientation: portrait) {
   #main { left: 0; bottom: 386px; }
-  #car { top: auto; bottom: 96px; width: 300px; height: 290px; }
-  #player { left: 300px; right: 0; width: auto; height: 290px; }
-  [data-view=map] #player { border-left: 1px solid #dde1e6; }
+  #left { top: auto; width: 100%; height: 290px; }
+  #car { top: auto; bottom: 96px; width: 340px; height: 290px; }
+  #name, #stats { display: none; }
+  #car3d { bottom: 0; top: 78px; height: 212px; }
+  #player { left: 352px; right: 16px; bottom: 150px; width: auto; height: 180px; }
   #kmh { font-size: 72px; }
-  [data-view=music] #player { left: 0; bottom: auto; width: 100%; height: 520px; }
+  [data-view=music] #player { left: 0; right: 0; bottom: auto; width: 100%; height: 520px; }
   [data-view=music] #main { left: 0; top: 520px; bottom: 96px; }
   #cover { width: 260px; height: 260px; }
   #toast { left: 4%; margin-left: 0; width: 92%; }
 }
 @media (max-width: 600px) {
   #car { display: none; }
-  #main { left: 0; bottom: 336px; }
-  [data-view=map] #player { left: 0; right: 0; width: auto; height: 240px; border-left: 0; }
+  #left { height: 204px; }
+  #main { left: 0; bottom: 300px; }
+  [data-view=map] #player { left: 12px; right: 12px; bottom: 108px; }
+  [data-view=music] #main { bottom: 96px; }
   .app { width: 60px; height: 60px; margin: 0 6px; } .app.on::after { left: 18px; right: 18px; }
   #dock { padding: 0 16px; } #date, #state span { display: none; }
 }
@@ -110,36 +124,17 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 </head>
 <body data-view="map">
 <div id="app">
+  <div id="left"></div>
   <div id="car">
+    <div id="sig"><i></i><b id="sigt">Pas de signal</b></div>
     <div id="speed"><div id="kmh">–</div><span>km/h</span></div>
-    <svg id="scene" viewBox="0 0 348 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-      <defs>
-        <linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d444c"/><stop offset=".35" stop-color="#1d2125"/><stop offset="1" stop-color="#0c0e10"/></linearGradient>
-        <linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#90a5b8"/><stop offset="1" stop-color="#3b4854"/></linearGradient>
-        <linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#dde1e6"/><stop offset="1" stop-color="#cdd3da"/></linearGradient>
-      </defs>
-      <path d="M136 0h76l136 300H0z" fill="url(#gr)"/>
-      <path d="M134 0h4L10 300H-6zM210 0h4l140 300h-16z" fill="#fff"/>
-      <g transform="translate(24 62)">
-        <ellipse cx="150" cy="221" rx="128" ry="11" fill="#14171a" opacity=".28"/>
-        <rect x="48" y="184" width="36" height="38" rx="8" fill="#050607"/><rect x="216" y="184" width="36" height="38" rx="8" fill="#050607"/>
-        <path d="M56 98c-14-8-28-7-29 2-1 8 12 13 29 11zM244 98c14-8 28-7 29 2 1 8-12 13-29 11z" fill="#17191c"/>
-        <path d="M60 112C70 72 80 46 96 38q54-12 108 0c16 8 26 34 36 74z" fill="url(#gb)"/>
-        <path d="M44 128c1-14 12-24 24-27h164c12 3 23 13 24 27l4 58c0 14-8 22-22 22H62c-14 0-22-8-22-22z" fill="url(#gb)"/>
-        <path d="M94 41q56-13 112 0l5 9q-61-11-122 0z" fill="#0c0e10"/>
-        <path d="M79 101c6-24 13-40 21-46q50-8 100 0c8 6 15 22 21 46q-71 9-142 0z" fill="url(#gw)"/>
-        <path d="M112 54l-20 48 26 2 20-51z" fill="#fff" opacity=".16"/>
-        <path d="M128 103l40-7" stroke="#0c0e10" stroke-width="3" stroke-linecap="round"/>
-        <rect x="136" y="46" width="28" height="4" rx="2" fill="#c8283c"/>
-        <path d="M58 116q92 13 184 0" stroke="#69737e" stroke-width="2" fill="none"/>
-        <path d="M47 124q20-5 40-3 4 1 4 6l-3 22q-1 5-6 5l-34-1q-4 0-4-5z" fill="#c8283c"/><path d="M253 124q-20-5-40-3-4 1-4 6l3 22q1 5 6 5l34-1q4 0 4-5z" fill="#c8283c"/>
-        <path d="M52 138l34 1-1 7-33-1zM248 138l-34 1 1 7 33-1z" fill="#ffd9d2"/>
-        <path d="M42 172q108 10 216 0l2 16c0 13-8 20-22 20H62c-14 0-22-7-22-20z" fill="#08090b"/>
-        <path d="M42 172q108 10 216 0" stroke="#4d5660" stroke-width="1.500" fill="none"/>
-        <rect x="112" y="146" width="76" height="18" rx="3" fill="#f4f5f7"/><rect x="112" y="146" width="8" height="18" rx="2" fill="#2f55c8"/><rect x="180" y="146" width="8" height="18" rx="2" fill="#2f55c8"/>
-        <rect x="54" y="188" width="26" height="6" rx="3" fill="#8f1f2e"/><rect x="220" y="188" width="26" height="6" rx="3" fill="#8f1f2e"/>
-      </g>
-    </svg>
+    <canvas id="car3d" aria-label="Voiture en 3D, glisse le doigt pour en faire le tour"></canvas>
+    <div id="name">Polo</div>
+    <div id="stats">
+      <div><span>Trajet</span><p><b id="s-km">0,0</b> km</p></div>
+      <div><span>Moyenne</span><p><b id="s-avg">0</b> km/h</p></div>
+      <div><span>Altitude</span><p><b id="s-alt">–</b> m</p></div>
+    </div>
   </div>
   <div id="player">
     <div id="cover"></div>
@@ -198,6 +193,8 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 @@LEAFLET_JS@@</script>
 <script>/* qrcode-generator 1.4.4, Kazuhiko Arase, licence MIT */
 @@QR_JS@@</script>
+<script>
+@@CAR_JS@@</script>
 <script>
 (function () {
   var CLIENT_ID = 'aba29eb333134cb09e7f2ecf2ba7571a';
@@ -407,10 +404,31 @@ button { font: inherit; color: inherit; background: none; border: 0; }
     if (watch !== null) { navigator.geolocation.clearWatch(watch); }
     if (!spot) { pill('Recherche de la position…'); }
     watch = navigator.geolocation.watchPosition(moved, function (e) {
-      $('kmh').textContent = '–';
+      $('kmh').textContent = $('s-alt').textContent = '–'; from = null; signal('', 'Pas de signal');
       pill(e.code === 1 ? 'Localisation refusée. Autorise-la dans Réglages, Confidentialité' : 'Position introuvable');
     }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
   }
+  // --- Trajet : distance, moyenne, altitude. Repart a zero apres 30 min sans rouler
+  var trip = null; try { trip = JSON.parse(get('trip')); } catch (e) {}
+  if (!trip || Date.now() - trip.t > 1800000) { trip = { m: 0, s: 0, t: 0 }; }
+  var from = null;
+  function stats() {
+    $('s-km').textContent = (trip.m / 1000).toFixed(trip.m < 99950 ? 1 : 0).replace('.', ',');
+    $('s-avg').textContent = trip.s > 5 ? Math.round(trip.m / trip.s * 3.6) : 0;
+  }
+  function travel(ll, sp) {
+    var now = Date.now();
+    if (!from) { from = { ll: ll, t: now }; return; }
+    var d = L.latLng(from.ll).distanceTo(ll), dt = (now - from.t) / 1000;
+    if (sp !== null ? sp < .8 : d < 15) { if (sp !== null) { from = { ll: ll, t: now }; } return; }
+    if (dt < 60 && d / Math.max(dt, .5) < 70) { if (now - trip.t > 1800000) { trip = { m: 0, s: 0, t: 0 }; } trip.m += d; trip.s += dt; trip.t = now; set('trip', JSON.stringify(trip)); stats(); }
+    from = { ll: ll, t: now };
+  }
+  function signal(c, m) { $('sig').className = c; $('sigt').textContent = m; }
+  var car = null;
+  setTimeout(function () { try { car = new Car3D($('car3d')); } catch (e) {} }, 60);
+  stats();
+
   function moved(p) {
     var c = p.coords, ll = [c.latitude, c.longitude], first = !spot, good = c.accuracy <= 60;
     spot = ll; set('pos', JSON.stringify(ll));
@@ -426,6 +444,10 @@ button { font: inherit; color: inherit; background: none; border: 0; }
     pill(good ? '' : 'Position approximative, à ' + (c.accuracy < 1000 ? Math.round(c.accuracy) + ' m' : Math.round(c.accuracy / 1000) + ' km') + ' près');
     var sp = good && typeof c.speed === 'number' && c.speed >= 0;
     $('kmh').textContent = sp ? Math.round(c.speed * 3.6) : '–';
+    signal(good ? 'ok' : 'mid', good ? 'GPS' : 'Imprécis');
+    $('s-alt').textContent = good && typeof c.altitude === 'number' ? Math.round(c.altitude) : '–';
+    if (good) { travel(ll, sp ? c.speed : null); } else { from = null; }
+    if (car && (!sp || c.speed > 3 || c.speed < .8)) { car.driving(sp && c.speed > 3); }
     if (follow && view === 'map') {
       if (first) { map.setView(ll, good ? 16 : 14); } else { map.panTo(ll, { animate: true, duration: .8, easeLinearity: 1 }); }
     }
@@ -442,7 +464,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
   function open(v) {
     view = v; document.body.setAttribute('data-view', v); set('view', v);
     ['map', 'music'].forEach(function (x) { $('a-' + x).classList[x === v ? 'add' : 'remove']('on'); });
-    if (v === 'map') { initMap(); if (follow && spot) { map.setView(spot, map.getZoom()); } } else { playlists(); }
+    if (v === 'map') { if (car) { car.draw(); } initMap(); if (follow && spot) { map.setView(spot, map.getZoom()); } } else { playlists(); }
   }
   $('a-map').onclick = function () { open('map'); };
   $('a-music').onclick = function () { open('music'); };
