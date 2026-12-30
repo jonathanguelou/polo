@@ -75,7 +75,10 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 #kmh { font-size: 88px; font-weight: 600; line-height: 1; letter-spacing: -3px; font-variant-numeric: tabular-nums; }
 #speed span { font-size: 20px; color: #58626d; }
 #gps { display: inline-block; background: #14171a; color: #fff; font-size: 20px; line-height: 1.3; padding: 14px 20px; border-radius: 18px; }
-#v-music h2 { font-size: 30px; font-weight: 600; padding: 28px 28px 12px; flex: none; }
+#mhead { display: flex; align-items: center; justify-content: space-between; padding: 22px 28px 10px; flex: none; }
+#mhead h2 { font-size: 30px; font-weight: 600; white-space: nowrap; }
+#link { font-size: 18px; font-weight: 500; background: #e4e7eb; border-radius: 22px; padding: 12px 18px; margin-left: 12px; white-space: nowrap; }
+#demo { display: inline-block; pointer-events: auto; background: #d98a00; color: #14171a; font-size: 18px; font-weight: 600; padding: 13px 20px; border-radius: 18px; margin-right: 8px; }
 #plist { flex: 1; min-height: 0; overflow-y: scroll; -webkit-overflow-scrolling: touch; padding: 0 16px 16px; font-size: 22px; color: #58626d; }
 .pl { display: flex; align-items: center; width: 100%; padding: 10px 12px; text-align: left; font-size: 24px; color: #14171a; }
 .pl i { width: 72px; height: 72px; border-radius: 10px; background: #dde1e6 center / cover no-repeat; margin-right: 20px; flex: none; }
@@ -94,6 +97,13 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 .center h1 { font-size: 40px; font-weight: 600; }
 .center p { font-size: 22px; line-height: 1.4; color: #58626d; margin: 16px 0 32px; max-width: 620px; }
 .big { background: #14171a; color: #fff; font-size: 26px; font-weight: 600; padding: 24px 40px; border-radius: 44px; }
+#l-web { display: flex; flex-direction: column; align-items: center; }
+#l-web .big { min-width: 340px; margin-bottom: 14px; } .big.alt { background: #dde1e6; color: #14171a; }
+#l-ipad { display: flex; align-items: flex-start; justify-content: center; }
+.stepb { width: 380px; padding: 0 20px; } .stepb h2 { font-size: 24px; font-weight: 600; margin-top: 22px; } .stepb p { font-size: 19px; margin: 8px 0 0; }
+#qr1 { display: inline-block; background: #fff; padding: 16px; border-radius: 16px; } #qr1 img { display: block; width: 208px; height: 208px; image-rendering: pixelated; }
+#shot { display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; height: 240px; border-radius: 16px; padding: 24px; }
+#cam { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; font-size: 100px; }
 .small { font-size: 22px; color: #58626d; padding: 24px; margin-top: 12px; }
 #qrbox { background: #fff; padding: 20px; border-radius: 16px; }
 #qrbox img { display: block; width: 46vh; height: 46vh; max-width: 80vw; max-height: 80vw; image-rendering: pixelated; }
@@ -111,6 +121,11 @@ button { font: inherit; color: inherit; background: none; border: 0; }
   [data-view=music] #main { left: 0; top: 520px; bottom: 96px; }
   #cover { width: 260px; height: 260px; }
   #toast { left: 4%; margin-left: 0; width: 92%; }
+}
+@media (max-width: 760px) {
+  #l-ipad { flex-direction: column; align-items: center; } .stepb { margin-bottom: 28px; } #shot { height: 120px; }
+  .center { overflow-y: auto; } .center h1 { font-size: 30px; } .center p { font-size: 18px; margin: 12px 0 22px; }
+  #l-web .big { min-width: 0; width: 100%; }
 }
 @media (max-width: 600px) {
   #car { display: none; }
@@ -151,6 +166,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
     <div class="view" id="v-map">
       <div id="map"></div>
       <div id="hud">
+        <button id="demo" class="hide">Démo, tout est simulé. Quitter</button>
         <div id="gps" class="hide"></div>
       </div>
       <div id="mbs">
@@ -159,7 +175,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
         <button class="mb" id="zout" aria-label="Dézoomer"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
       </div>
     </div>
-    <div class="view" id="v-music"><h2>Mes playlists</h2><div id="plist"></div></div>
+    <div class="view" id="v-music"><div id="mhead"><h2>Mes playlists</h2><button id="link">Connecter un iPad</button></div><div id="plist"></div></div>
   </div>
   <div id="dock">
     <div class="side"><div id="time">--:--</div><div id="date"></div></div>
@@ -170,16 +186,24 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 </div>
 
 <div id="login" class="over center hide">
-  <h1>Connecte ton Spotify</h1>
-  <p id="lmsg">À faire une seule fois. Si tu es sur l'iPad, ouvre plutôt cette même adresse sur ton ordinateur et choisis « Connecter l'iPad ».</p>
-  <button class="big" id="pair">Connecter l'iPad</button>
-  <button class="small" id="go">Utiliser Spotify sur cet appareil</button>
+  <h1 id="lt">Polo</h1>
+  <p id="lmsg">À faire une seule fois par appareil. L'écran pilotera ensuite la musique de ton téléphone.</p>
+  <div id="l-web">
+    <button class="big" id="pair">Connecter l'iPad</button>
+    <button class="big alt" id="go">Utiliser sur cet appareil</button>
+    <button class="small" id="try">Essayer la démo, sans compte</button>
+  </div>
+  <div id="l-ipad" class="hide">
+    <div class="stepb"><div id="qr1"></div><h2>1. Scanne avec ton téléphone</h2><p>Connecte-toi à Spotify dessus. Un second code s'affiche sur le téléphone.</p></div>
+    <div class="stepb"><label class="big" id="shot"><span id="shott">Photographier le code</span><input type="file" id="cam" accept="image/*" capture="environment"></label><h2>2. Prends le second code en photo</h2><p>Cadre-le bien en entier, sans reflet. L'iPad se connecte tout seul.</p></div>
+  </div>
 </div>
 
 <div id="qr" class="over center hide">
-  <h1>Scanne avec l'iPad</h1>
-  <p>Ouvre l'appareil photo de l'iPad, vise ce code et touche la notification. Ne partage pas ce code : il donne accès à ta lecture Spotify.</p>
+  <h1>Montre ce code à l'iPad</h1>
+  <p>Sur l'iPad, touche « Photographier le code ». S'il n'a pas encore l'icône Polo, vise plutôt avec son appareil photo. Ne partage pas ce code : il donne accès à ta lecture Spotify.</p>
   <div id="qrbox"></div>
+  <button class="small" id="qrend">Terminé</button>
 </div>
 
 <div id="inst" class="over center hide">
@@ -199,6 +223,8 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 <script>var POLO_MODEL = @@MODEL_JSON@@;</script>
 <script>
 @@CAR_JS@@</script>
+<script>/* jsQR 1.4.0, licence Apache-2.0 */
+@@JSQR_JS@@</script>
 <script>
 (function () {
   var CLIENT_ID = 'aba29eb333134cb09e7f2ecf2ba7571a';
@@ -211,7 +237,8 @@ button { font: inherit; color: inherit; background: none; border: 0; }
   function $(id) { return document.getElementById(id); }
   function show(id, on) { $(id).classList[on ? 'remove' : 'add']('hide'); }
   function get(k) { try { return localStorage.getItem('polo_' + k); } catch (e) { return null; } }
-  function set(k, v) { try { if (v === null) { localStorage.removeItem('polo_' + k); } else { localStorage.setItem('polo_' + k, v); } } catch (e) {} }
+  var demo = false;
+  function set(k, v) { if (demo) { return; } try { if (v === null) { localStorage.removeItem('polo_' + k); } else { localStorage.setItem('polo_' + k, v); } } catch (e) {} }
 
   var toastT;
   function toast(m) { $('toast').textContent = m; show('toast', true); clearTimeout(toastT); toastT = setTimeout(function () { show('toast', false); }, 5000); }
@@ -248,7 +275,14 @@ button { font: inherit; color: inherit; background: none; border: 0; }
         scope: SCOPES, state: st, code_challenge_method: 'S256', code_challenge: b64(new Uint8Array(h)) });
     }).catch(function () { askLogin('La connexion n\'a pas pu démarrer. Vérifie que l\'adresse commence par https.'); });
   }
-  function askLogin(m) { if (m) { $('lmsg').textContent = m; } show('login', true); }
+  var IPAD = navigator.standalone === true || /iPad/.test(navigator.userAgent);
+  function askLogin(m, web) {
+    var ipad = IPAD && !web;
+    $('lt').textContent = ipad ? "Connecte l'iPad" : 'Polo';
+    if (m) { $('lmsg').textContent = m; } else if (ipad) { $('lmsg').textContent = 'À faire une seule fois, avec ton téléphone.'; }
+    if (ipad && !$('qr1').firstChild) { $('qr1').appendChild(qrImage(REDIRECT + '#ipad', 'M')); }
+    show('l-ipad', ipad); show('l-web', !ipad); show('login', true);
+  }
   function save(t) {
     set('access', t.access_token); set('exp', String(Date.now() + (t.expires_in - 60) * 1000));
     if (t.refresh_token) { set('refresh', t.refresh_token); }
@@ -275,6 +309,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
   }
 
   function api(method, path, body, retried) {
+    if (demo) { return fake(path, body); }
     return token(retried).then(function (t) {
       var o = { method: method, headers: { Authorization: 'Bearer ' + t } };
       if (body) { o.body = JSON.stringify(body); o.headers['Content-Type'] = 'application/json'; }
@@ -332,7 +367,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
   var pollT;
   function poll(ms) { clearTimeout(pollT); pollT = setTimeout(tick, ms); }
   function tick() {
-    if (document.hidden || !get('refresh')) { return; }
+    if (document.hidden || (!demo && !get('refresh'))) { return; }
     var n = seq;
     api('GET', '/me/player?additional_types=track,episode').then(function (s) {
       if (n === seq) { render(s); }
@@ -372,7 +407,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
   // --- Playlists
   var loaded = false;
   function playlists() {
-    if (loaded || !get('refresh')) { return; }
+    if (loaded || (!demo && !get('refresh'))) { return; }
     loaded = true; $('plist').textContent = 'Chargement…';
     api('GET', '/me/playlists?limit=50').then(function (r) {
       $('plist').textContent = '';
@@ -404,6 +439,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
     locate();
   }
   function locate() {
+    if (demo) { return; }
     if (!navigator.geolocation) { pill('Localisation indisponible'); return; }
     if (watch !== null) { navigator.geolocation.clearWatch(watch); }
     if (!spot) { pill('Recherche de la position…'); }
@@ -475,7 +511,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 
   $('go').onclick = function () { login(false); };
   $('pair').onclick = function () { login(true); };
-  $('here').onclick = function () { show('inst', false); adopt(); };
+  $('here').onclick = function () { show('inst', false); adopt(key); };
 
   document.addEventListener('touchmove', function (e) {
     if (!$('plist').contains(e.target)) { e.preventDefault(); }
@@ -485,13 +521,68 @@ button { font: inherit; color: inherit; background: none; border: 0; }
   // --- Appairage : l'ordinateur se connecte, l'iPad recoit l'acces par QR code
   // (la page de connexion Spotify ne marche plus dans Safari iOS 12)
   function showQr(t) {
-    var c = qrcode(0, 'L');
-    c.addData(REDIRECT + '#k=' + encodeURIComponent(t.refresh_token)); c.make();
-    var im = new Image(); im.alt = 'QR code de connexion'; im.src = c.createDataURL(8, 32);
-    $('qrbox').appendChild(im); show('qr', true);
+    $('qrbox').appendChild(qrImage(REDIRECT + '#k=' + encodeURIComponent(t.refresh_token), 'L')); show('qr', true);
   }
+  function qrImage(text, level) {
+    var c = qrcode(0, level); c.addData(text); c.make();
+    var im = new Image(); im.alt = 'QR code de connexion'; im.src = c.createDataURL(8, 32); return im;
+  }
+  // L'iPad lit le second code sur une photo : iOS 12 ne donne pas la camera en direct a une appli de l'ecran d'accueil
+  function read(file) {
+    var url = URL.createObjectURL(file), im = new Image(), sizes = [1000, 1600, 640];
+    function done(m) { URL.revokeObjectURL(url); $('shott').textContent = 'Photographier le code'; $('cam').value = ''; if (m) { toast(m); } }
+    $('shott').textContent = 'Lecture du code…';
+    im.onerror = function () { done("Photo illisible. Réessaie."); };
+    im.onload = function () {
+      (function next(i) {
+        if (i === sizes.length) { done("Code non trouvé. Rapproche-toi et évite les reflets."); return; }
+        setTimeout(function () {
+          var s = Math.min(1, sizes[i] / Math.max(im.width, im.height)), c = document.createElement('canvas'), x, d, got = null;
+          c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); x = c.getContext('2d'); x.drawImage(im, 0, 0, c.width, c.height);
+          try { d = x.getImageData(0, 0, c.width, c.height); got = jsQR(d.data, d.width, d.height); } catch (e) {}
+          if (!got) { next(i + 1); return; }
+          if (got.data.indexOf(REDIRECT + '#k=') !== 0) { done("Ce n'est pas le bon code. Prends celui affiché sur le téléphone après la connexion."); return; }
+          adopt(decodeURIComponent(got.data.slice(REDIRECT.length + 3)));
+          token().then(function () { done('iPad connecté à Spotify.'); show('login', false); loaded = false; if (view === 'music') { playlists(); } },
+            function (e) { done(e.denied ? 'Ce code a déjà servi. Refais-en un sur le téléphone.' : 'Pas de réseau. Réessaie.'); if (!e.denied) { set('refresh', null); } });
+        }, 60);
+      })(0);
+    };
+    im.src = url;
+  }
+  $('cam').onchange = function () { if (this.files && this.files[0]) { read(this.files[0]); } };
+  $('qrend').onclick = function () { location.href = REDIRECT; };
+  $('link').onclick = function () { login(true); };
+  show('link', !IPAD);
+
+  // --- Demo : musique et trajet simules, rien n'est enregistre ni envoye
+  var DT = [['Route de nuit', 'Artiste démo', 214], ['Grand soleil', 'Artiste démo', 187], ['Dernier virage', 'Artiste démo', 243]], dt = { i: 0, on: true, at: Date.now() - 42000, p: 0 };
+  function fake(path, body) {
+    var n = DT.length;
+    if (dt.on && Date.now() - dt.at > DT[dt.i][2] * 1000) { dt.i = (dt.i + 1) % n; dt.at = Date.now(); }
+    if (/pause/.test(path)) { dt.p = Date.now() - dt.at; dt.on = false; }
+    else if (/next|previous/.test(path)) { dt.i = (dt.i + (/next/.test(path) ? 1 : n - 1)) % n; dt.at = Date.now(); dt.p = 0; }
+    else if (/play(\?|$)/.test(path)) { if (body) { dt.i = (dt.i + 1) % n; dt.p = 0; } dt.at = Date.now() - dt.p; dt.on = true; }
+    else if (/playlists/.test(path)) { return Promise.resolve({ items: ['Road trip', 'Matin tranquille', 'Années 80', 'Autoroute'].map(function (x, i) { return { name: x, uri: 'demo' + i }; }) }); }
+    var t = DT[dt.i];
+    return Promise.resolve({ is_playing: dt.on, progress_ms: dt.on ? Date.now() - dt.at : dt.p, device: { name: 'Téléphone (démo)', is_active: true },
+      item: { uri: 'demo' + dt.i, name: t[0], duration_ms: t[2] * 1000, artists: [{ name: t[1] }] } });
+  }
+  function startDemo() {
+    demo = true; show('login', false); show('demo', true); trip = { m: 0, s: 0, t: 0 }; from = null; spot = null; follow = true;
+    if (watch !== null) { navigator.geolocation.clearWatch(watch); watch = null; }
+    var a = 0, v = 0, n = 0, R = 420;
+    function go() {
+      n++; var target = n % 50 < 38 ? 13.5 : 0; v += Math.max(-2.5, Math.min(1.6, target - v)); a += v / R;
+      moved({ coords: { latitude: 48.8738 + Math.sin(a) * R / 111320, longitude: 2.295 + Math.cos(a) * R / 73200, accuracy: 6, speed: v, heading: ((360 - a * 57.2958) % 360 + 360) % 360, altitude: 58 + 6 * Math.sin(a) } });
+    }
+    open('map'); go(); setInterval(go, 1000); poll(0);
+  }
+  $('try').onclick = startDemo;
+  $('demo').onclick = function () { location.reload(); };
+
   var key = /^#k=(.+)$/.exec(location.hash); key = key && decodeURIComponent(key[1]);
-  function adopt() { set('used', key); set('access', null); set('refresh', key); poll(0); }
+  function adopt(k) { if (key) { set('used', key); } set('access', null); set('refresh', k); poll(0); }
 
   // --- Demarrage
   clock(); setInterval(clock, 1000); setInterval(bar, 500); open(get('view') === 'music' ? 'music' : 'map');
@@ -508,7 +599,10 @@ button { font: inherit; color: inherit; background: none; border: 0; }
     else { askLogin(q.error ? 'Tu as refusé l\'accès à Spotify. Tu peux réessayer.' : 'La connexion n\'a pas abouti. Réessaie depuis cette page.'); }
   } else if (key && key !== get('used')) {
     // Dans Safari on n'utilise pas encore la cle : c'est l'icone qui doit la recevoir
-    if (navigator.standalone) { adopt(); } else { show('inst', true); }
+    if (navigator.standalone) { adopt(key); } else { show('inst', true); }
+  } else if (location.hash === '#ipad') {
+    history.replaceState(null, '', location.pathname);
+    askLogin("Touche « Connecter l'iPad », puis connecte-toi à Spotify.", true); show('go', false); show('try', false);
   } else if (get('refresh')) { poll(0); } else { askLogin(); }
   // Si l'iPad a garde une ancienne version en memoire, on recharge une fois
   var mine = document.querySelector('meta[name=version]').content;
