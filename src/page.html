@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="version" content="@@VERSION@@">
+<title>Polo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Polo">
+<!-- OpenStreetMap exige l'origine du site ; on n'envoie rien de plus -->
+<meta name="referrer" content="strict-origin">
+<style>/* Leaflet 1.9.4, licence BSD-2 */
+@@LEAFLET_CSS@@</style>
+<style>
+/* Ecrit pour Safari iOS 12 : pas de flex-gap, clamp, inset, aspect-ratio ni ?. */
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; background: #e4e7eb; }
+body { color: #14171a; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; -webkit-user-select: none; user-select: none; }
+button { font: inherit; color: inherit; background: none; border: 0; }
+.hide { display: none !important; }
+#app { position: fixed; top: 0; right: 0; bottom: 0; left: 0; display: grid;
+  grid-template-columns: 348px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 252px 96px; grid-template-areas: "car main" "player main" "dock dock"; }
+[data-view=music] #app { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) 96px; grid-template-areas: "player main" "dock dock"; }
+#car { grid-area: car; position: relative; background: #fff; min-width: 0; min-height: 0; overflow: hidden; }
+[data-view=music] #car { display: none; }
+#scene { position: absolute; left: 0; bottom: 0; width: 100%; height: 76%; display: block; }
+#player { grid-area: player; background: #fff; padding: 32px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-width: 0; min-height: 0; }
+#cover { width: 340px; height: 340px; border-radius: 16px; background: #e4e7eb center / cover no-repeat; flex: none; }
+#info { width: 100%; text-align: center; }
+/* Petit lecteur, vue Carte */
+[data-view=map] #player { display: grid; grid-template-columns: 84px minmax(0, 1fr); grid-template-rows: auto 6px auto; grid-column-gap: 16px; grid-row-gap: 18px; align-content: center; align-items: center; padding: 16px 24px; border-top: 1px solid #dde1e6; }
+[data-view=map] #cover { width: 84px; height: 84px; border-radius: 12px; }
+[data-view=map] #info { text-align: left; }
+[data-view=map] #title { font-size: 23px; } [data-view=map] #artist { font-size: 19px; }
+[data-view=map] #track, [data-view=map] #ctls { grid-column: 1 / 3; }
+#title, #artist { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#title { font-size: 27px; font-weight: 600; line-height: 1.25; }
+#artist { font-size: 21px; color: #58626d; margin-top: 4px; min-height: 26px; }
+#track { flex: none; width: 100%; height: 6px; border-radius: 3px; background: #dde1e6; overflow: hidden; }
+#bar { width: 100%; height: 6px; background: #14171a; -webkit-transform-origin: 0 0; transform-origin: 0 0; -webkit-transform: scaleX(0); transform: scaleX(0); }
+#ctls { display: flex; align-items: center; justify-content: center; }
+.ctl { width: 88px; height: 88px; border-radius: 44px; margin: 0 5px; flex: none; }
+.ctl svg { width: 44px; height: 44px; fill: currentColor; display: block; margin: 0 auto; }
+#play { background: #14171a; color: #fff; }
+.ctl:active, .pl:active, .app:active, .mb:active { opacity: .6; }
+#main { grid-area: main; position: relative; min-width: 0; min-height: 0; background: #f4f5f7; }
+.view { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+#v-music, [data-view=music] #v-map { display: none; }
+[data-view=music] #v-music { display: flex; flex-direction: column; }
+#map { width: 100%; height: 100%; background: #e9e6df; z-index: 0; }
+#mbs { position: absolute; top: 16px; right: 16px; z-index: 1; background: #fff; border-radius: 18px; overflow: hidden; }
+.mb { display: block; width: 68px; height: 68px; }
+.mb svg { width: 32px; height: 32px; display: block; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+#center.on { color: #2f6fed; }
+#hud { position: absolute; top: 16px; left: 16px; right: 100px; z-index: 1; pointer-events: none; }
+#speed { position: absolute; top: 14px; left: 0; width: 100%; text-align: center; z-index: 1; }
+#kmh { font-size: 92px; font-weight: 600; line-height: 1; letter-spacing: -3px; font-variant-numeric: tabular-nums; }
+#speed span { font-size: 20px; color: #58626d; }
+#gps { display: inline-block; background: #14171a; color: #fff; font-size: 20px; line-height: 1.3; padding: 14px 20px; border-radius: 18px; }
+#v-music h2 { font-size: 30px; font-weight: 600; padding: 28px 28px 12px; flex: none; }
+#plist { flex: 1; min-height: 0; overflow-y: scroll; -webkit-overflow-scrolling: touch; padding: 0 16px 16px; font-size: 22px; color: #58626d; }
+.pl { display: flex; align-items: center; width: 100%; padding: 10px 12px; text-align: left; font-size: 24px; color: #14171a; }
+.pl i { width: 72px; height: 72px; border-radius: 10px; background: #dde1e6 center / cover no-repeat; margin-right: 20px; flex: none; }
+.pl b { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#dock { grid-area: dock; background: #e4e7eb; display: flex; align-items: center; padding: 0 28px; }
+.side { flex: 1; min-width: 0; }
+#time { font-size: 34px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+#date, #state span { font-size: 17px; color: #58626d; }
+#state { text-align: right; }
+#dev { display: block; font-size: 22px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app { width: 72px; height: 72px; border-radius: 18px; margin: 0 10px; color: #fff; flex: none; position: relative; }
+.app svg { width: 38px; height: 38px; display: block; margin: 0 auto; fill: currentColor; }
+#a-map { background: #1f9d55; } #a-music { background: #d6304a; }
+.app.on::after { content: ""; position: absolute; left: 24px; right: 24px; bottom: -8px; height: 4px; border-radius: 2px; background: #14171a; }
+.center { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 2; background: #f4f5f7; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px; text-align: center; }
+.center h1 { font-size: 40px; font-weight: 600; }
+.center p { font-size: 22px; line-height: 1.4; color: #58626d; margin: 16px 0 32px; max-width: 620px; }
+.big { background: #14171a; color: #fff; font-size: 26px; font-weight: 600; padding: 24px 40px; border-radius: 44px; }
+.small { font-size: 22px; color: #58626d; padding: 24px; margin-top: 12px; }
+#qrbox { background: #fff; padding: 20px; border-radius: 16px; }
+#qrbox img { display: block; width: 46vh; height: 46vh; max-width: 80vw; max-height: 80vw; image-rendering: pixelated; }
+#toast { position: fixed; left: 50%; bottom: 116px; z-index: 3; width: 620px; max-width: 92%; margin-left: -310px; background: #14171a; color: #fff; font-size: 22px; line-height: 1.35; padding: 20px 28px; border-radius: 20px; text-align: center; }
+.leaflet-control-attribution { font-size: 12px; }
+@media (orientation: portrait) {
+  #app { grid-template-columns: 300px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 290px 96px; grid-template-areas: "main main" "car player" "dock dock"; }
+  [data-view=map] #player { border-left: 1px solid #dde1e6; }
+  #kmh { font-size: 72px; }
+  [data-view=music] #app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) 96px; grid-template-areas: "player" "main" "dock"; }
+  [data-view=music] #info, [data-view=music] #track { margin-top: 22px; } [data-view=music] #ctls { margin-top: 14px; }
+  #cover { width: 260px; height: 260px; }
+  #toast { left: 4%; margin-left: 0; width: 92%; }
+}
+@media (max-width: 600px) {
+  #app { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 230px 96px; grid-template-areas: "main" "player" "dock"; }
+  #car { display: none; }
+  .app { width: 60px; height: 60px; margin: 0 6px; } .app.on::after { left: 18px; right: 18px; }
+  #dock { padding: 0 16px; } #date, #state span { display: none; }
+}
+</style>
+</head>
+<body data-view="map">
+<div id="app">
+  <div id="car">
+    <div id="speed"><div id="kmh">–</div><span>km/h</span></div>
+    <svg id="scene" viewBox="0 0 348 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <defs>
+        <linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d444c"/><stop offset=".35" stop-color="#1d2125"/><stop offset="1" stop-color="#0c0e10"/></linearGradient>
+        <linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#90a5b8"/><stop offset="1" stop-color="#3b4854"/></linearGradient>
+        <linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#dde1e6"/><stop offset="1" stop-color="#cdd3da"/></linearGradient>
+      </defs>
+      <path d="M136 0h76l136 300H0z" fill="url(#gr)"/>
+      <path d="M134 0h4L10 300H-6zM210 0h4l140 300h-16z" fill="#fff"/>
+      <g transform="translate(24 62)">
+        <ellipse cx="150" cy="221" rx="128" ry="11" fill="#14171a" opacity=".28"/>
+        <rect x="48" y="184" width="36" height="38" rx="8" fill="#050607"/><rect x="216" y="184" width="36" height="38" rx="8" fill="#050607"/>
+        <path d="M56 98c-14-8-28-7-29 2-1 8 12 13 29 11zM244 98c14-8 28-7 29 2 1 8-12 13-29 11z" fill="#17191c"/>
+        <path d="M60 112C70 72 80 46 96 38q54-12 108 0c16 8 26 34 36 74z" fill="url(#gb)"/>
+        <path d="M44 128c1-14 12-24 24-27h164c12 3 23 13 24 27l4 58c0 14-8 22-22 22H62c-14 0-22-8-22-22z" fill="url(#gb)"/>
+        <path d="M94 41q56-13 112 0l5 9q-61-11-122 0z" fill="#0c0e10"/>
+        <path d="M79 101c6-24 13-40 21-46q50-8 100 0c8 6 15 22 21 46q-71 9-142 0z" fill="url(#gw)"/>
+        <path d="M112 54l-20 48 26 2 20-51z" fill="#fff" opacity=".16"/>
+        <path d="M128 103l40-7" stroke="#0c0e10" stroke-width="3" stroke-linecap="round"/>
+        <rect x="136" y="46" width="28" height="4" rx="2" fill="#c8283c"/>
+        <path d="M58 116q92 13 184 0" stroke="#69737e" stroke-width="2" fill="none"/>
+        <path d="M47 124q20-5 40-3 4 1 4 6l-3 22q-1 5-6 5l-34-1q-4 0-4-5z" fill="#c8283c"/><path d="M253 124q-20-5-40-3-4 1-4 6l3 22q1 5 6 5l34-1q4 0 4-5z" fill="#c8283c"/>
+        <path d="M52 138l34 1-1 7-33-1zM248 138l-34 1 1 7 33-1z" fill="#ffd9d2"/>
+        <path d="M42 172q108 10 216 0l2 16c0 13-8 20-22 20H62c-14 0-22-7-22-20z" fill="#08090b"/>
+        <path d="M42 172q108 10 216 0" stroke="#4d5660" stroke-width="1.500" fill="none"/>
+        <rect x="112" y="146" width="76" height="18" rx="3" fill="#f4f5f7"/><rect x="112" y="146" width="8" height="18" rx="2" fill="#2f55c8"/><rect x="180" y="146" width="8" height="18" rx="2" fill="#2f55c8"/>
+        <rect x="54" y="188" width="26" height="6" rx="3" fill="#8f1f2e"/><rect x="220" y="188" width="26" height="6" rx="3" fill="#8f1f2e"/>
+      </g>
+    </svg>
+  </div>
+  <div id="player">
+    <div id="cover"></div>
+    <div id="info"><div id="title">Rien en lecture</div><div id="artist"></div></div>
+    <div id="track"><div id="bar"></div></div>
+    <div id="ctls">
+      <button class="ctl" id="prev" aria-label="Précédent"><svg viewBox="0 0 24 24"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg></button>
+      <button class="ctl" id="play" aria-label="Lecture ou pause"><svg viewBox="0 0 24 24"><path id="picon" d="M7 4v16l13-8z"/></svg></button>
+      <button class="ctl" id="next" aria-label="Suivant"><svg viewBox="0 0 24 24"><path d="M16 5h3v14h-3zM4 5v14l11-7z"/></svg></button>
+    </div>
+  </div>
+  <div id="main">
+    <div class="view" id="v-map">
+      <div id="map"></div>
+      <div id="hud">
+        <div id="gps" class="hide"></div>
+      </div>
+      <div id="mbs">
+        <button class="mb on" id="center" aria-label="Me suivre"><svg viewBox="0 0 24 24"><path d="M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
+        <button class="mb" id="zin" aria-label="Zoomer"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="mb" id="zout" aria-label="Dézoomer"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      </div>
+    </div>
+    <div class="view" id="v-music"><h2>Mes playlists</h2><div id="plist"></div></div>
+  </div>
+  <div id="dock">
+    <div class="side"><div id="time">--:--</div><div id="date"></div></div>
+    <button class="app" id="a-map" aria-label="Carte"><svg viewBox="0 0 24 24"><path d="M21 3L3 10.6v1.6l7.2 1.6L11.800 21h1.600z"/></svg></button>
+    <button class="app" id="a-music" aria-label="Musique"><svg viewBox="0 0 24 24"><path d="M9 4v10.600A3.500 3.500 0 1 0 11 17.700V8h7V4z"/></svg></button>
+    <button class="side" id="state"><span>Le son sort de</span><strong id="dev">…</strong></button>
+  </div>
+</div>
+
+<div id="login" class="over center hide">
+  <h1>Connecte ton Spotify</h1>
+  <p id="lmsg">À faire une seule fois. Si tu es sur l'iPad, ouvre plutôt cette même adresse sur ton ordinateur et choisis « Connecter l'iPad ».</p>
+  <button class="big" id="pair">Connecter l'iPad</button>
+  <button class="small" id="go">Utiliser Spotify sur cet appareil</button>
+</div>
+
+<div id="qr" class="over center hide">
+  <h1>Scanne avec l'iPad</h1>
+  <p>Ouvre l'appareil photo de l'iPad, vise ce code et touche la notification. Ne partage pas ce code : il donne accès à ta lecture Spotify.</p>
+  <div id="qrbox"></div>
+</div>
+
+<div id="inst" class="over center hide">
+  <h1>Presque fini</h1>
+  <p>Touche Partager, puis « Sur l'écran d'accueil ». Ensuite, lance Polo depuis la nouvelle icône.</p>
+  <button class="small" id="here">L'icône ne marche pas ? Utiliser ici, dans Safari</button>
+</div>
+
+<div id="toast" class="hide" role="status"></div>
+
+<script>
+@@LEAFLET_JS@@</script>
+<script>/* qrcode-generator 1.4.4, Kazuhiko Arase, licence MIT */
+@@QR_JS@@</script>
+<script>
+(function () {
+  var CLIENT_ID = 'aba29eb333134cb09e7f2ecf2ba7571a';
+  // Doit etre identique, au caractere pres, a la Redirect URI declaree chez Spotify
+  var REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
+  var SCOPES = 'user-read-playback-state user-modify-playback-state playlist-read-private playlist-read-collaborative';
+  var API = 'https://api.spotify.com/v1';
+  var OPEN = 'Ouvre Spotify sur ton téléphone, lance un morceau, puis réessaie.';
+
+  function $(id) { return document.getElementById(id); }
+  function show(id, on) { $(id).classList[on ? 'remove' : 'add']('hide'); }
+  function get(k) { try { return localStorage.getItem('polo_' + k); } catch (e) { return null; } }
+  function set(k, v) { try { if (v === null) { localStorage.removeItem('polo_' + k); } else { localStorage.setItem('polo_' + k, v); } } catch (e) {} }
+
+  var toastT;
+  function toast(m) { $('toast').textContent = m; show('toast', true); clearTimeout(toastT); toastT = setTimeout(function () { show('toast', false); }, 5000); }
+
+  // --- Horloge
+  var J = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+  var M = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function clock() {
+    var d = new Date();
+    $('time').textContent = two(d.getHours()) + ':' + two(d.getMinutes());
+    $('date').textContent = J[d.getDay()] + ' ' + d.getDate() + ' ' + M[d.getMonth()];
+  }
+
+  // --- Reseau, avec limite de temps car le partage de connexion peut couper
+  function timed(p) {
+    return Promise.race([p, new Promise(function (_, no) { setTimeout(function () { no(new Error('timeout')); }, 10000); })]);
+  }
+  function form(o) { return Object.keys(o).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(o[k]); }).join('&'); }
+
+  // --- Connexion Spotify (PKCE, sans client secret)
+  function b64(bytes) {
+    var s = ''; for (var i = 0; i < bytes.length; i++) { s += String.fromCharCode(bytes[i]); }
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function rnd(n) { return b64(crypto.getRandomValues(new Uint8Array(n))); }
+  function login(pair) {
+    set('pair', pair ? '1' : null);
+    var v = rnd(48), st = rnd(12), a = new Uint8Array(v.length);
+    for (var i = 0; i < v.length; i++) { a[i] = v.charCodeAt(i); }
+    set('verifier', v); set('state', st);
+    crypto.subtle.digest('SHA-256', a).then(function (h) {
+      location.href = 'https://accounts.spotify.com/authorize?' + form({ client_id: CLIENT_ID, response_type: 'code', redirect_uri: REDIRECT,
+        scope: SCOPES, state: st, code_challenge_method: 'S256', code_challenge: b64(new Uint8Array(h)) });
+    }).catch(function () { askLogin('La connexion n\'a pas pu démarrer. Vérifie que l\'adresse commence par https.'); });
+  }
+  function askLogin(m) { if (m) { $('lmsg').textContent = m; } show('login', true); }
+  function save(t) {
+    set('access', t.access_token); set('exp', String(Date.now() + (t.expires_in - 60) * 1000));
+    if (t.refresh_token) { set('refresh', t.refresh_token); }
+    return t.access_token;
+  }
+  function tokenCall(o, keep) {
+    o.client_id = CLIENT_ID;
+    return timed(fetch('https://accounts.spotify.com/api/token', { method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form(o) })).then(function (r) {
+      if (r.ok) { return r.json().then(keep || save); }
+      var e = new Error('token'); e.denied = r.status === 400 || r.status === 401; throw e;
+    });
+  }
+  var refreshing = null;
+  function token(force) {
+    if (!force && get('access') && Date.now() < Number(get('exp'))) { return Promise.resolve(get('access')); }
+    if (refreshing) { return refreshing; }
+    refreshing = tokenCall({ grant_type: 'refresh_token', refresh_token: get('refresh') }).then(function (t) { refreshing = null; return t; }, function (e) {
+      refreshing = null;
+      if (e.denied) { set('access', null); set('refresh', null); askLogin('La connexion à Spotify a expiré. Reconnecte-toi.'); }
+      throw e;
+    });
+    return refreshing;
+  }
+
+  function api(method, path, body, retried) {
+    return token(retried).then(function (t) {
+      var o = { method: method, headers: { Authorization: 'Bearer ' + t } };
+      if (body) { o.body = JSON.stringify(body); o.headers['Content-Type'] = 'application/json'; }
+      return timed(fetch(API + path, o));
+    }).then(function (r) {
+      if (r.status === 401 && !retried) { return api(method, path, body, true); }
+      return r.text().then(function (x) {
+        var j = null; try { j = JSON.parse(x); } catch (e) {}
+        if (r.ok) { return j; }
+        var err = new Error('api'); err.status = r.status; err.reason = j && j.error && (j.error.reason || j.error.message); throw err;
+      });
+    });
+  }
+  function explain(e) {
+    if (e.denied) { return; }
+    if (e.nodevice || e.status === 404) { toast(OPEN); }
+    else if (e.status === 403) { toast(e.reason === 'PREMIUM_REQUIRED' ? 'Spotify demande un compte Premium.' : 'Spotify a refusé cette action (' + (e.reason || '403') + ').'); }
+    else if (e.status === 429) { toast('Trop de demandes à Spotify. Attends un peu.'); }
+    else if (e.status) { toast('Spotify a répondu une erreur ' + e.status + '.'); }
+    else { toast('Pas de réseau. Vérifie le partage de connexion.'); }
+  }
+
+  // --- Lecteur
+  var playing = false, pos = 0, dur = 0, at = 0, active = false, uri = null, busy = false, seq = 0;
+  function icon() { $('picon').setAttribute('d', playing ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4v16l13-8z'); }
+  function bar() {
+    var p = playing ? pos + Date.now() - at : pos, v = 'scaleX(' + (dur ? Math.min(p / dur, 1) : 0) + ')';
+    $('bar').style.webkitTransform = v; $('bar').style.transform = v;
+    if (playing && dur && p > dur + 800) { pos = dur; at = Date.now(); poll(300); }
+  }
+  function pic(el, images, want) {
+    var u = '', i;
+    // images triees de la plus grande a la plus petite : la plus petite qui suffit
+    if (images) { for (i = 0; i < images.length; i++) { if (!u || !images[i].width || images[i].width >= want) { u = images[i].url; } } }
+    el.style.backgroundImage = u ? 'url("' + u + '")' : 'none';
+  }
+  function render(s) {
+    active = !!(s && s.device && s.device.is_active);
+    $('dev').textContent = s && s.device ? s.device.name : 'Aucun appareil';
+    playing = !!(s && s.is_playing);
+    var it = s && s.item;
+    pos = (s && s.progress_ms) || 0; at = Date.now(); dur = it ? it.duration_ms : 0;
+    if (!it) {
+      uri = null; pic($('cover'), null);
+      $('title').textContent = s && s.currently_playing_type === 'ad' ? 'Publicité' : 'Rien en lecture';
+      $('artist').textContent = s ? '' : 'Lance Spotify sur ton téléphone';
+    } else if (it.uri !== uri) {
+      uri = it.uri;
+      $('title').textContent = it.name;
+      $('artist').textContent = it.artists ? it.artists.map(function (a) { return a.name; }).join(', ') : (it.show ? it.show.name : '');
+      pic($('cover'), it.album ? it.album.images : it.images, 300);
+    }
+    icon(); bar();
+  }
+  var pollT;
+  function poll(ms) { clearTimeout(pollT); pollT = setTimeout(tick, ms); }
+  function tick() {
+    if (document.hidden || !get('refresh')) { return; }
+    var n = seq;
+    api('GET', '/me/player?additional_types=track,episode').then(function (s) {
+      if (n === seq) { render(s); }
+      if (n === seq) { poll(s && s.is_playing ? 4000 : 6000); }
+    }, function (e) {
+      if (!e.status) { $('dev').textContent = 'Hors ligne'; }
+      else if (e.status === 403) { $('dev').textContent = 'Accès refusé'; explain(e); }
+      if (n === seq) { poll(e.status === 429 ? 60000 : 8000); }
+    });
+  }
+  // Sans appareil actif, on reveille le telephone s'il est visible chez Spotify
+  function device() {
+    if (active) { return Promise.resolve(''); }
+    return api('GET', '/me/player/devices').then(function (r) {
+      var l = ((r && r.devices) || []).filter(function (d) { return d.id && !d.is_restricted; });
+      var d = l.filter(function (x) { return x.is_active; })[0] || l.filter(function (x) { return x.type === 'Smartphone'; })[0];
+      if (!d) { var e = new Error('nodevice'); e.nodevice = true; throw e; }
+      return '?device_id=' + encodeURIComponent(d.id);
+    });
+  }
+  function act(fn) {
+    if (busy) { return; }
+    busy = true; seq++; clearTimeout(pollT);
+    function done() { busy = false; seq++; poll(700); }
+    fn().then(done, function (e) { explain(e); done(); });
+  }
+  $('play').onclick = function () {
+    act(function () {
+      if (playing) { pos += Date.now() - at; playing = false; icon(); bar(); return api('PUT', '/me/player/pause'); }
+      return device().then(function (q) { return api('PUT', '/me/player/play' + q); });
+    });
+  };
+  $('next').onclick = function () { act(function () { return device().then(function (q) { return api('POST', '/me/player/next' + q); }); }); };
+  $('prev').onclick = function () { act(function () { return device().then(function (q) { return api('POST', '/me/player/previous' + q); }); }); };
+  $('state').onclick = function () { poll(0); };
+
+  // --- Playlists
+  var loaded = false;
+  function playlists() {
+    if (loaded || !get('refresh')) { return; }
+    loaded = true; $('plist').textContent = 'Chargement…';
+    api('GET', '/me/playlists?limit=50').then(function (r) {
+      $('plist').textContent = '';
+      var l = ((r && r.items) || []).filter(function (p) { return p; });
+      if (!l.length) { $('plist').textContent = 'Aucune playlist sur ce compte.'; }
+      l.forEach(function (p) {
+        var b = document.createElement('button'), i = document.createElement('i'), t = document.createElement('b');
+        b.className = 'pl'; pic(i, p.images, 80); t.textContent = p.name;
+        b.appendChild(i); b.appendChild(t);
+        b.onclick = function () {
+          act(function () { return device().then(function (q) { return api('PUT', '/me/player/play' + q, { context_uri: p.uri }); }); });
+        };
+        $('plist').appendChild(b);
+      });
+    }).catch(function (e) { loaded = false; $('plist').textContent = 'Playlists indisponibles. Touche Musique pour réessayer.'; explain(e); });
+  }
+
+  // --- Carte
+  var map = null, me = null, halo = null, follow = true, watch = null, spot = null;
+  function pill(m) { $('gps').textContent = m || ''; show('gps', !!m); }
+  function initMap() {
+    if (map) { map.invalidateSize(false); return; }
+    var last = null; try { last = JSON.parse(get('pos')); } catch (e) {}
+    map = L.map('map', { zoomControl: false, fadeAnimation: false, attributionControl: false });
+    L.control.attribution({ prefix: false }).addTo(map);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, keepBuffer: 1, attribution: '© OpenStreetMap' }).addTo(map);
+    if (last) { map.setView(last, 16); } else { map.setView([46.6, 2.4], 6); }
+    map.on('dragstart', function () { follow = false; $('center').classList.remove('on'); });
+    locate();
+  }
+  function locate() {
+    if (!navigator.geolocation) { pill('Localisation indisponible'); return; }
+    if (watch !== null) { navigator.geolocation.clearWatch(watch); }
+    if (!spot) { pill('Recherche de la position…'); }
+    watch = navigator.geolocation.watchPosition(moved, function (e) {
+      $('kmh').textContent = '–';
+      pill(e.code === 1 ? 'Localisation refusée. Autorise-la dans Réglages, Confidentialité' : 'Position introuvable');
+    }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
+  }
+  function moved(p) {
+    var c = p.coords, ll = [c.latitude, c.longitude], first = !spot, good = c.accuracy <= 60;
+    spot = ll; set('pos', JSON.stringify(ll));
+    if (!me) {
+      halo = L.circle(ll, { radius: c.accuracy, stroke: false, fillColor: '#2f6fed', fillOpacity: .14, interactive: false }).addTo(map);
+      me = L.marker(ll, { interactive: false, icon: L.divIcon({ className: '', iconSize: [48, 48], iconAnchor: [24, 24],
+        html: '<svg id="arrow" viewBox="0 0 48 48" width="48" height="48"><circle cx="24" cy="24" r="21" fill="#2f6fed" stroke="#fff" stroke-width="4"/><path id="adir" d="M24 11l9 23-9-5-9 5z" fill="#fff"/></svg>' }) }).addTo(map);
+    }
+    me.setLatLng(ll); halo.setLatLng(ll).setRadius(good ? 0 : c.accuracy);
+    var dir = typeof c.heading === 'number' && c.heading >= 0 && c.speed > 1;
+    if (dir) { $('arrow').style.webkitTransform = $('arrow').style.transform = 'rotate(' + c.heading + 'deg)'; }
+    $('adir').setAttribute('visibility', dir ? 'visible' : 'hidden');
+    pill(good ? '' : 'Position approximative, à ' + (c.accuracy < 1000 ? Math.round(c.accuracy) + ' m' : Math.round(c.accuracy / 1000) + ' km') + ' près');
+    var sp = good && typeof c.speed === 'number' && c.speed >= 0;
+    $('kmh').textContent = sp ? Math.round(c.speed * 3.6) : '–';
+    if (follow && view === 'map') {
+      if (first) { map.setView(ll, good ? 16 : 14); } else { map.panTo(ll, { animate: true, duration: .8, easeLinearity: 1 }); }
+    }
+  }
+  $('center').onclick = function () {
+    follow = true; $('center').classList.add('on');
+    if (spot) { map.setView(spot, Math.max(map.getZoom(), 15)); } else { locate(); }
+  };
+  $('zin').onclick = function () { map.zoomIn(); };
+  $('zout').onclick = function () { map.zoomOut(); };
+
+  // --- Barre d'applis : pour en ajouter une, un bouton .app et une vue .view
+  var view = null;
+  function open(v) {
+    view = v; document.body.setAttribute('data-view', v); set('view', v);
+    ['map', 'music'].forEach(function (x) { $('a-' + x).classList[x === v ? 'add' : 'remove']('on'); });
+    if (v === 'map') { initMap(); if (follow && spot) { map.setView(spot, map.getZoom()); } } else { playlists(); }
+  }
+  $('a-map').onclick = function () { open('map'); };
+  $('a-music').onclick = function () { open('music'); };
+
+  $('go').onclick = function () { login(false); };
+  $('pair').onclick = function () { login(true); };
+  $('here').onclick = function () { show('inst', false); adopt(); };
+
+  document.addEventListener('touchmove', function (e) {
+    if (!$('plist').contains(e.target)) { e.preventDefault(); }
+  }, { passive: false });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { clock(); poll(0); if (map) { locate(); } } });
+
+  // --- Appairage : l'ordinateur se connecte, l'iPad recoit l'acces par QR code
+  // (la page de connexion Spotify ne marche plus dans Safari iOS 12)
+  function showQr(t) {
+    var c = qrcode(0, 'L');
+    c.addData(REDIRECT + '#k=' + encodeURIComponent(t.refresh_token)); c.make();
+    var im = new Image(); im.alt = 'QR code de connexion'; im.src = c.createDataURL(8, 32);
+    $('qrbox').appendChild(im); show('qr', true);
+  }
+  var key = /^#k=(.+)$/.exec(location.hash); key = key && decodeURIComponent(key[1]);
+  function adopt() { set('used', key); set('access', null); set('refresh', key); poll(0); }
+
+  // --- Demarrage
+  clock(); setInterval(clock, 1000); setInterval(bar, 500); open(get('view') === 'music' ? 'music' : 'map');
+  var q = {};
+  location.search.slice(1).split('&').forEach(function (p) { var i = p.indexOf('='); if (i > 0) { q[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1)); } });
+  if (q.code || q.error) {
+    var good = q.state && q.state === get('state'), ver = get('verifier'), pair = get('pair');
+    history.replaceState(null, '', location.pathname);
+    set('state', null); set('verifier', null); set('pair', null);
+    if (q.code && good && ver) {
+      tokenCall({ grant_type: 'authorization_code', code: q.code, redirect_uri: REDIRECT, code_verifier: ver }, pair && function (t) { return t; })
+        .then(function (t) { if (pair) { showQr(t); } else { poll(0); } }, function () { askLogin('La connexion a échoué. Réessaie.'); });
+    } else if (get('refresh')) { poll(0); }
+    else { askLogin(q.error ? 'Tu as refusé l\'accès à Spotify. Tu peux réessayer.' : 'La connexion n\'a pas abouti. Réessaie depuis cette page.'); }
+  } else if (key && key !== get('used')) {
+    // Dans Safari on n'utilise pas encore la cle : c'est l'icone qui doit la recevoir
+    if (navigator.standalone) { adopt(); } else { show('inst', true); }
+  } else if (get('refresh')) { poll(0); } else { askLogin(); }
+  // Si l'iPad a garde une ancienne version en memoire, on recharge une fois
+  var mine = document.querySelector('meta[name=version]').content;
+  timed(fetch(location.pathname, { cache: 'no-store' })).then(function (r) { return r.text(); }).then(function (x) {
+    var m = /<meta name="version" content="([^"]+)"/.exec(x);
+    if (m && m[1] !== mine && get('rv') !== m[1]) { set('rv', m[1]); location.reload(true); }
+  }).catch(function () {});
+  window.addEventListener('hashchange', function () { location.reload(); });
+})();
+</script>
+</body>
+</html>
