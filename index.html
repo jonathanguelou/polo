@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="5126beeee1">
+<meta name="version" content="ae45950573">
 <title>Marco</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
@@ -676,6 +676,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
 	}
 </style>
 <style>
+/* Outfit, licence OFL 1.1, reduite aux lettres de Marco */
+@font-face { font-family: Marque; font-weight: 500; src: url(data:font/woff2;base64,d09GMgABAAAAAAO0ABAAAAAABzgAAANYAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbgSQcKgZgP1NUQVQqAFQRCAqDPIJ9ATYCJAMYCw4ABCAFg1IHIAwHG9EFIJ6DTdknNU4IIynSQLGe+/Pjed79yvuS/NkSsCRwe0a2ssK0ii2BUitLrAyBUZSft8ve39kY1YJI8jeYDcTZicYntEF7rtldCaITSrDbBi90/9+TlaChhm6mjUXQeYIhzqlhFo4JWKCBpQGdpxPf39970NctGAG+zUvDr1mmXGnm8fEXFMwCFFEMIphhEw/Z6aa2Pii8MC2uQqEGPS3I+Xl+FbIRRFNMU8ywBzJLQyyAxKApndppnaFPsY4c27jINAD6XxBF1UQVETEoIqIKZtjClCZdrcsMrUTRbwPloWwIwORyTM6BJyoQfui/w4fCFWN8/fb/L3wykQOBfCsXgHVyREwTLIKwiuwalRIRAopARug3KKhYhBAsInccmGWaohmbNovB9zSGu/Vn/V63I0mfUvrNBSMwC9NxD3gNQANEFUWZV1KUpSgulhfmZeTN51J58lxCP5Q7YpRNr716lf2vX89cf/mS6y9enF1/jfa/ejRj7cEL118+PIMGB1AeMor3nb4HwK4IlsF9a/+FF3GUZj4m5JqGNIgREpH9kPiuue/A8Z3kk7YLXZo3vpnTdUH4eeD1TBf0wE/DdJzCMbaJ7PtTCRzsc7i7fWs+V3e/Q0fFW7rrrGp8Y7vphgZbrRrl8lPj+0vFUmHL6jvLp5M8xlwTiVkek6EpSxWZTJ7Umj85rRZN3aft2pNJMllVoVA9vYlLJLimpgTDgkfE4QSropxBc0ODLZbaF2aTI2K5MfzJkW+r72b2jHaxPbrDG2Tzwz+LHWcBBFl+ZOT7RWmyKPZnWiW+waePv//Dt4NVlvSe7igkiVcYKUV5W8Gc2wDmf1sPIPK7o3IGJmsLtJUGUOarNcULipyCIxBGnsEcY5lSl1XBdBcR0nKAKaCCWOIkKOb4AKpdHrQbDAwO+s+OLImnhBDMSpLQzOv3QT0GazsejZIiUvFw8XBT6ZMyT6WTRLSAJlLpwmMsmjdrsjEgncLgCWSbQk2JWIIIJycKDToumeEwi7HCGbiPxhiP2zVhrBIJzJtKar9KW9VjHkWybBrPzcHNxSVqAW8aJepM25EBOWGbPqarcn8ulAUiBmOZYJSLQ5iDR9B4SGRQv8SHazdvDk2yggD6MQdI9hVK90i+CQAA) format("woff2"); }
 :root { --ink: #14171a; --inv: #fff; --soft: #58626d; --panel: #fafbfc; --pop: #fff; --card: #eef0f3; --main: #f4f5f7; --dock: #e4e7eb; --line: #dde1e6; --land: #e9e6df; --blue: #2f6fed; --stage: transparent; }
 :root.night { --ink: #dfe3e7; --inv: #14171a; --soft: #9aa4ae; --panel: #15181b; --pop: #22272c; --card: #22272c; --main: #1a1d21; --dock: #0d0f11; --line: #343b42; --land: #24282d; --blue: #6c9cf5; --stage: #3d4751; }
 /* Ecrit pour Safari iOS 12 : pas de flex-gap, clamp, inset, aspect-ratio ni ?. */
@@ -802,19 +804,23 @@ button { font: inherit; color: inherit; background: none; border: 0; }
   .app { width: 60px; height: 60px; margin: 0 6px; } .app.on::after { left: 18px; right: 18px; }
   #dock { padding: 0 16px; } #date, #state span { display: none; }
 }
+#brand { position: absolute; left: 18px; top: 11px; z-index: 1; font: 500 24px/1.2 Marque, sans-serif; letter-spacing: -.02em; pointer-events: none; }
+[data-view=music] #player { padding-top: 56px; }
+#lt.mark { font: 500 64px/1.1 Marque, sans-serif; letter-spacing: -.02em; }
 #car3d { background: radial-gradient(ellipse 50% 46% at 50% 56%, var(--stage), transparent); }
 .night #a-map { background: #187a43; } .night #a-music { background: #a92539; } .night #cover, .night .pl i { opacity: .88; }
 #dl, #dr { display: flex; align-items: center; } #dl .side0 { flex: none; }
 #wx { display: flex; align-items: center; margin-left: 22px; min-width: 0; } #wx svg { width: 40px; height: 40px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 #wx div { margin-left: 10px; min-width: 0; } #deg { display: block; font-size: 25px; font-weight: 600; line-height: 1.15; } #rain { display: block; font-size: 16px; line-height: 1.15; color: var(--soft); } #rain.wet { color: var(--blue); font-weight: 600; }
 #state { flex: 1; min-width: 0; } #theme { width: 60px; height: 60px; border-radius: 30px; flex: none; margin-left: 16px; } #theme:active { opacity: .6; } #theme svg { width: 30px; height: 30px; display: block; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-@media (orientation: portrait) { #date { display: none; } #dock { padding: 0 20px; } }
-@media (max-width: 600px) { #dock { padding: 0 12px; } #rain, #state { display: none; } #dr { justify-content: flex-end; } #dl { flex: 2; } #wx { margin-left: 8px; } #wx div { margin-left: 4px; } #deg { font-size: 18px; } .app { margin: 0 3px; } #wx svg { width: 28px; height: 28px; } #time { font-size: 26px; } #theme { margin-left: 0; width: 48px; } }
+@media (orientation: portrait) { [data-view=map] #brand { top: auto; bottom: 348px; } #date { display: none; } #dock { padding: 0 20px; } }
+@media (max-width: 600px) { [data-view=map] #brand { display: none; } #dock { padding: 0 12px; } #rain, #state { display: none; } #dr { justify-content: flex-end; } #dl { flex: 2; } #wx { margin-left: 8px; } #wx div { margin-left: 4px; } #deg { font-size: 18px; } .app { margin: 0 3px; } #wx svg { width: 28px; height: 28px; } #time { font-size: 26px; } #theme { margin-left: 0; width: 48px; } }
 </style>
 </head>
 <body data-view="map">
 <div id="app">
   <div id="left"></div>
+  <div id="brand">Marco</div>
   <div id="car">
     <div id="sig"><i></i><b id="sigt">Pas de signal</b></div>
     <div id="speed"><div id="kmh">–</div><span>km/h</span></div>
@@ -860,7 +866,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 </div>
 
 <div id="login" class="over center hide">
-  <h1 id="lt">Marco</h1>
+  <h1 id="lt" class="mark">Marco</h1>
   <p id="lmsg">À faire une seule fois par appareil. L'écran pilotera ensuite la musique de ton téléphone.</p>
   <div id="l-web">
     <button class="big" id="pair">Connecter l'iPad</button>
@@ -1057,7 +1063,7 @@ function Car3D(canvas, model) {
   var IPAD = navigator.standalone === true || /iPad/.test(navigator.userAgent);
   function askLogin(m, web) {
     var ipad = IPAD && !web;
-    $('lt').textContent = ipad ? "Connecte l'iPad" : 'Marco';
+    $('lt').textContent = ipad ? "Connecte l'iPad" : 'Marco'; $('lt').className = ipad ? '' : 'mark';
     if (m) { $('lmsg').textContent = m; } else if (ipad) { $('lmsg').textContent = 'À faire une seule fois, avec ton téléphone.'; }
     if (ipad && !$('qr1').firstChild) { $('qr1').appendChild(qrImage(REDIRECT + '#ipad', 'M')); }
     show('l-ipad', ipad); show('l-web', !ipad); show('login', true);
