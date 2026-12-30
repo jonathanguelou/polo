@@ -7,139 +7,307 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Polo">
+<meta name="referrer" content="no-referrer">
 <style>
-/* Ecrit pour Safari iOS 12 : pas de flex-gap, clamp, inset ni aspect-ratio */
+/* Ecrit pour Safari iOS 12 : pas de flex-gap, clamp, inset, aspect-ratio ni ?. */
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; overflow: hidden; background: #0b0d10; }
 body { color: #f2f4f6; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif;
   -webkit-user-select: none; user-select: none; }
 button { font: inherit; color: inherit; background: none; border: 0; }
-#app { position: fixed; top: 0; right: 0; bottom: 0; left: 0; padding: 16px;
-  display: grid; grid-gap: 16px;
-  grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr 1fr 132px;
-  grid-template-areas: "clock clock t1" "clock clock t2" "player player player"; }
+.hide { display: none !important; }
+#app { position: fixed; top: 0; right: 0; bottom: 0; left: 0; padding: 16px; display: grid; grid-gap: 16px;
+  grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: minmax(0, 1fr) 132px 132px;
+  grid-template-areas: "player clock" "player lists" "player state"; }
 .box { background: #171b20; border-radius: 20px; }
-#clock { grid-area: clock; padding: 32px; display: flex; flex-direction: column; justify-content: center; }
-#time { font-size: 168px; font-size: 17vw; font-weight: 200; line-height: 1; letter-spacing: -4px;
-  font-variant-numeric: tabular-nums; }
-#date { font-size: 28px; color: #a3adb8; margin-top: 16px; }
-#fps { font-size: 20px; color: #a3adb8; margin-top: 32px; }
-#fps b { color: #f2f4f6; }
-.tile { text-align: left; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; }
-.tile:active { background: #242a31; }
-.tile span { font-size: 22px; color: #a3adb8; }
-.tile strong { font-size: 40px; font-weight: 500; }
-.tile.on { background: #2f6fed; }
-.tile.on span { color: #e3ecff; }
-#t1 { grid-area: t1; } #t2 { grid-area: t2; }
-#player { grid-area: player; display: flex; align-items: center; padding: 16px; position: relative; overflow: hidden; }
-#cover { width: 100px; height: 100px; border-radius: 12px; flex: none; }
-#info { flex: 1; min-width: 0; padding: 0 24px; }
+#player { grid-area: player; padding: 28px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-height: 0; }
+#cover { width: 46vh; height: 46vh; max-width: 100%; border-radius: 16px; background: #242a31 center / cover no-repeat; flex: none; }
+#info { width: 100%; text-align: center; }
 #title, #artist { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#title { font-size: 28px; font-weight: 500; }
-#artist { font-size: 20px; color: #a3adb8; margin-top: 4px; }
-.ctl { width: 88px; height: 88px; border-radius: 44px; flex: none; margin-left: 8px; }
-.ctl:active { background: #242a31; }
-.ctl svg { width: 40px; height: 40px; fill: currentColor; display: block; margin: 0 auto; }
-#bar { position: absolute; left: 0; bottom: 0; width: 100%; height: 4px; background: #2f6fed;
-  -webkit-transform-origin: 0 0; transform-origin: 0 0; -webkit-transform: scaleX(0); transform: scaleX(0); }
+#title { font-size: 34px; font-weight: 600; line-height: 1.25; }
+#artist { font-size: 24px; color: #a3adb8; margin-top: 4px; min-height: 30px; }
+#track { width: 100%; height: 6px; border-radius: 3px; background: #2b323a; overflow: hidden; }
+#bar { width: 100%; height: 6px; background: #f2f4f6; -webkit-transform-origin: 0 0; transform-origin: 0 0; -webkit-transform: scaleX(0); transform: scaleX(0); }
+#ctls { display: flex; align-items: center; justify-content: center; }
+.ctl { width: 112px; height: 112px; border-radius: 56px; margin: 0 18px; }
+.ctl svg { width: 52px; height: 52px; fill: currentColor; display: block; margin: 0 auto; }
+#play { background: #f2f4f6; color: #0b0d10; }
+.ctl:active, .tile:active, .pl:active { opacity: .6; }
+#clock { grid-area: clock; padding: 24px; display: flex; flex-direction: column; justify-content: center; }
+#time { font-size: 104px; font-weight: 200; line-height: 1; letter-spacing: -3px; font-variant-numeric: tabular-nums; }
+#date { font-size: 24px; color: #a3adb8; margin-top: 12px; }
+.tile { text-align: left; padding: 20px 24px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+.tile span { font-size: 20px; color: #a3adb8; }
+.tile strong { font-size: 28px; font-weight: 500; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#lists { grid-area: lists; } #state { grid-area: state; }
+.over { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: #0b0d10; z-index: 2; }
+#login { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px; text-align: center; }
+#login h1 { font-size: 40px; font-weight: 500; }
+#login p { font-size: 22px; line-height: 1.4; color: #a3adb8; margin: 16px 0 32px; max-width: 620px; }
+.big { background: #f2f4f6; color: #0b0d10; font-size: 26px; font-weight: 600; padding: 24px 40px; border-radius: 44px; }
+#panel { display: flex; flex-direction: column; }
+#phead { display: flex; align-items: center; justify-content: space-between; padding: 16px 16px 16px 32px; flex: none; }
+#phead h2 { font-size: 32px; font-weight: 500; }
+#phead button { font-size: 24px; padding: 20px 28px; background: #171b20; border-radius: 20px; }
+#plist { flex: 1; min-height: 0; overflow-y: scroll; -webkit-overflow-scrolling: touch; padding: 0 16px 16px; }
+.pl { display: flex; align-items: center; width: 100%; padding: 12px; text-align: left; font-size: 26px; }
+.pl i { width: 80px; height: 80px; border-radius: 10px; background: #242a31 center / cover no-repeat; margin-right: 24px; flex: none; }
+.pl b { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#toast { position: fixed; left: 50%; bottom: 32px; z-index: 3; width: 620px; max-width: 92%; margin-left: -310px; background: #f2f4f6; color: #0b0d10;
+  font-size: 22px; line-height: 1.35; padding: 20px 28px; border-radius: 20px; text-align: center; }
 @media (orientation: portrait) {
-  #app { grid-template-columns: 1fr 1fr; grid-template-rows: 2fr 1fr 132px;
-    grid-template-areas: "clock clock" "t1 t2" "player player"; }
-  #time { font-size: 28vw; }
-  .ctl { width: 68px; margin-left: 0; }
+  #app { grid-template-columns: 1fr 1fr; grid-template-rows: 180px minmax(0, 1fr) 132px;
+    grid-template-areas: "clock clock" "player player" "lists state"; }
+  #cover { width: 38vh; height: 38vh; }
+  #toast { left: 4%; margin-left: 0; width: 92%; }
+}
+@media (max-width: 600px) {
+  .ctl { width: 76px; height: 76px; margin: 0 8px; } .ctl svg { width: 36px; height: 36px; }
+  #cover { width: 30vh; height: 30vh; } #title { font-size: 26px; }
 }
 </style>
 </head>
 <body>
 <div id="app">
-  <div id="clock" class="box">
-    <div id="time">--:--</div>
-    <div id="date"></div>
-    <div id="fps">Fluidité : <b id="fpsv">mesure…</b></div>
-  </div>
-  <button id="t1" class="box tile"><span>Test bouton</span><strong id="v1">Éteint</strong></button>
-  <button id="t2" class="box tile"><span>Test réseau</span><strong id="v2">…</strong></button>
   <div id="player" class="box">
     <div id="cover"></div>
-    <div id="info"><div id="title"></div><div id="artist"></div></div>
-    <button class="ctl" id="prev" aria-label="Précédent"><svg viewBox="0 0 24 24"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg></button>
-    <button class="ctl" id="play" aria-label="Lecture ou pause"><svg viewBox="0 0 24 24"><path id="picon" d="M7 4v16l13-8z"/></svg></button>
-    <button class="ctl" id="next" aria-label="Suivant"><svg viewBox="0 0 24 24"><path d="M16 5h3v14h-3zM4 5v14l11-7z"/></svg></button>
-    <div id="bar"></div>
+    <div id="info"><div id="title">Rien en lecture</div><div id="artist"></div></div>
+    <div id="track"><div id="bar"></div></div>
+    <div id="ctls">
+      <button class="ctl" id="prev" aria-label="Précédent"><svg viewBox="0 0 24 24"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg></button>
+      <button class="ctl" id="play" aria-label="Lecture ou pause"><svg viewBox="0 0 24 24"><path id="picon" d="M7 4v16l13-8z"/></svg></button>
+      <button class="ctl" id="next" aria-label="Suivant"><svg viewBox="0 0 24 24"><path d="M16 5h3v14h-3zM4 5v14l11-7z"/></svg></button>
+    </div>
   </div>
+  <div id="clock" class="box"><div id="time">--:--</div><div id="date"></div></div>
+  <button id="lists" class="box tile"><span>Mes playlists</span><strong>Choisir</strong></button>
+  <button id="state" class="box tile"><span>Le son sort de</span><strong id="dev">…</strong></button>
 </div>
+
+<div id="login" class="over hide">
+  <h1>Connecte ton Spotify</h1>
+  <p id="lmsg">À faire une seule fois. L'iPad pilotera ensuite la musique de ton téléphone.</p>
+  <button class="big" id="go">Se connecter à Spotify</button>
+</div>
+
+<div id="panel" class="over hide">
+  <div id="phead"><h2>Mes playlists</h2><button id="close">Fermer</button></div>
+  <div id="plist"></div>
+</div>
+<div id="toast" class="hide" role="status"></div>
+
 <script>
 (function () {
-  function $(id) { return document.getElementById(id); }
-  var JOURS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
-  var MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-  function two(n) { return (n < 10 ? '0' : '') + n; }
+  var CLIENT_ID = 'aba29eb333134cb09e7f2ecf2ba7571a';
+  // Doit etre identique, au caractere pres, a la Redirect URI declaree chez Spotify
+  var REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
+  var SCOPES = 'user-read-playback-state user-modify-playback-state playlist-read-private playlist-read-collaborative';
+  var API = 'https://api.spotify.com/v1';
+  var OPEN = 'Ouvre Spotify sur ton téléphone, lance un morceau, puis réessaie.';
 
-  function tick() {
+  function $(id) { return document.getElementById(id); }
+  function show(id, on) { $(id).classList[on ? 'remove' : 'add']('hide'); }
+  function get(k) { try { return localStorage.getItem('polo_' + k); } catch (e) { return null; } }
+  function set(k, v) { try { if (v === null) { localStorage.removeItem('polo_' + k); } else { localStorage.setItem('polo_' + k, v); } } catch (e) {} }
+
+  var toastT;
+  function toast(m) { $('toast').textContent = m; show('toast', true); clearTimeout(toastT); toastT = setTimeout(function () { show('toast', false); }, 5000); }
+
+  // --- Horloge
+  var J = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+  var M = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function clock() {
     var d = new Date();
     $('time').textContent = two(d.getHours()) + ':' + two(d.getMinutes());
-    $('date').textContent = JOURS[d.getDay()] + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()];
+    $('date').textContent = J[d.getDay()] + ' ' + d.getDate() + ' ' + M[d.getMonth()];
   }
 
-  // Faux lecteur : sera remplace par Spotify a l'etape 2
-  var TRACKS = [
-    { t: 'Morceau de test 1', a: 'Faux lecteur', c: ['#ff7a45', '#7a1f5c'], s: 30 },
-    { t: 'Morceau de test 2', a: 'Faux lecteur', c: ['#3fd0c9', '#1b3a8f'], s: 45 },
-    { t: 'Morceau de test 3', a: 'Faux lecteur', c: ['#ffd54a', '#c2362f'], s: 60 }
-  ];
-  var cur = 0, pos = 0, playing = false;
-  function progress() {
-    var v = 'scaleX(' + Math.min(pos / TRACKS[cur].s, 1) + ')';
-    $('bar').style.webkitTransform = v;
-    $('bar').style.transform = v;
+  // --- Reseau, avec limite de temps car le partage de connexion peut couper
+  function timed(p) {
+    return Promise.race([p, new Promise(function (_, no) { setTimeout(function () { no(new Error('timeout')); }, 10000); })]);
   }
-  function load(i) {
-    cur = (i + TRACKS.length) % TRACKS.length;
-    pos = 0;
-    var k = TRACKS[cur];
-    $('title').textContent = k.t;
-    $('artist').textContent = k.a;
-    $('cover').style.background = 'linear-gradient(135deg,' + k.c[0] + ',' + k.c[1] + ')';
-    progress();
+  function form(o) { return Object.keys(o).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(o[k]); }).join('&'); }
+
+  // --- Connexion Spotify (PKCE, sans client secret)
+  function b64(bytes) {
+    var s = ''; for (var i = 0; i < bytes.length; i++) { s += String.fromCharCode(bytes[i]); }
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function rnd(n) { return b64(crypto.getRandomValues(new Uint8Array(n))); }
+  function login() {
+    var v = rnd(48), st = rnd(12), a = new Uint8Array(v.length);
+    for (var i = 0; i < v.length; i++) { a[i] = v.charCodeAt(i); }
+    set('verifier', v); set('state', st);
+    crypto.subtle.digest('SHA-256', a).then(function (h) {
+      location.href = 'https://accounts.spotify.com/authorize?' + form({ client_id: CLIENT_ID, response_type: 'code', redirect_uri: REDIRECT,
+        scope: SCOPES, state: st, code_challenge_method: 'S256', code_challenge: b64(new Uint8Array(h)) });
+    }).catch(function () { askLogin('La connexion n\'a pas pu démarrer. Vérifie que l\'adresse commence par https.'); });
+  }
+  function askLogin(m) { if (m) { $('lmsg').textContent = m; } show('panel', false); show('login', true); }
+  function save(t) {
+    set('access', t.access_token); set('exp', String(Date.now() + (t.expires_in - 60) * 1000));
+    if (t.refresh_token) { set('refresh', t.refresh_token); }
+    return t.access_token;
+  }
+  function tokenCall(o) {
+    o.client_id = CLIENT_ID;
+    return timed(fetch('https://accounts.spotify.com/api/token', { method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form(o) })).then(function (r) {
+      if (r.ok) { return r.json().then(save); }
+      var e = new Error('token'); e.denied = r.status === 400 || r.status === 401; throw e;
+    });
+  }
+  var refreshing = null;
+  function token(force) {
+    if (!force && get('access') && Date.now() < Number(get('exp'))) { return Promise.resolve(get('access')); }
+    if (refreshing) { return refreshing; }
+    refreshing = tokenCall({ grant_type: 'refresh_token', refresh_token: get('refresh') }).then(function (t) { refreshing = null; return t; }, function (e) {
+      refreshing = null;
+      if (e.denied) { set('access', null); set('refresh', null); askLogin('La connexion à Spotify a expiré. Reconnecte-toi.'); }
+      throw e;
+    });
+    return refreshing;
+  }
+
+  function api(method, path, body, retried) {
+    return token(retried).then(function (t) {
+      var o = { method: method, headers: { Authorization: 'Bearer ' + t } };
+      if (body) { o.body = JSON.stringify(body); o.headers['Content-Type'] = 'application/json'; }
+      return timed(fetch(API + path, o));
+    }).then(function (r) {
+      if (r.status === 401 && !retried) { return api(method, path, body, true); }
+      return r.text().then(function (x) {
+        var j = null; try { j = JSON.parse(x); } catch (e) {}
+        if (r.ok) { return j; }
+        var err = new Error('api'); err.status = r.status; err.reason = j && j.error && (j.error.reason || j.error.message); throw err;
+      });
+    });
+  }
+  function explain(e) {
+    if (e.denied) { return; }
+    if (e.nodevice || e.status === 404) { toast(OPEN); }
+    else if (e.status === 403) { toast(e.reason === 'PREMIUM_REQUIRED' ? 'Spotify demande un compte Premium.' : 'Spotify a refusé cette action (' + (e.reason || '403') + ').'); }
+    else if (e.status === 429) { toast('Trop de demandes à Spotify. Attends un peu.'); }
+    else if (e.status) { toast('Spotify a répondu une erreur ' + e.status + '.'); }
+    else { toast('Pas de réseau. Vérifie le partage de connexion.'); }
+  }
+
+  // --- Lecteur
+  var playing = false, pos = 0, dur = 0, at = 0, active = false, uri = null, busy = false, seq = 0;
+  function icon() { $('picon').setAttribute('d', playing ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4v16l13-8z'); }
+  function bar() {
+    var p = playing ? pos + Date.now() - at : pos, v = 'scaleX(' + (dur ? Math.min(p / dur, 1) : 0) + ')';
+    $('bar').style.webkitTransform = v; $('bar').style.transform = v;
+    if (playing && dur && p > dur + 800) { pos = dur; at = Date.now(); poll(300); }
+  }
+  function pic(el, images, want) {
+    var u = '', i;
+    // images triees de la plus grande a la plus petite : la plus petite qui suffit
+    if (images) { for (i = 0; i < images.length; i++) { if (!u || !images[i].width || images[i].width >= want) { u = images[i].url; } } }
+    el.style.backgroundImage = u ? 'url("' + u + '")' : 'none';
+  }
+  function render(s) {
+    active = !!(s && s.device && s.device.is_active);
+    $('dev').textContent = s && s.device ? s.device.name : 'Aucun appareil';
+    playing = !!(s && s.is_playing);
+    var it = s && s.item;
+    pos = (s && s.progress_ms) || 0; at = Date.now(); dur = it ? it.duration_ms : 0;
+    if (!it) {
+      uri = null; pic($('cover'), null);
+      $('title').textContent = s && s.currently_playing_type === 'ad' ? 'Publicité' : 'Rien en lecture';
+      $('artist').textContent = s ? '' : 'Lance Spotify sur ton téléphone';
+    } else if (it.uri !== uri) {
+      uri = it.uri;
+      $('title').textContent = it.name;
+      $('artist').textContent = it.artists ? it.artists.map(function (a) { return a.name; }).join(', ') : (it.show ? it.show.name : '');
+      pic($('cover'), it.album ? it.album.images : it.images, 300);
+    }
+    icon(); bar();
+  }
+  var pollT;
+  function poll(ms) { clearTimeout(pollT); pollT = setTimeout(tick, ms); }
+  function tick() {
+    if (document.hidden || !get('refresh')) { return; }
+    var n = seq;
+    api('GET', '/me/player?additional_types=track,episode').then(function (s) {
+      if (n === seq) { render(s); }
+      if (n === seq) { poll(s && s.is_playing ? 4000 : 6000); }
+    }, function (e) {
+      if (!e.status) { $('dev').textContent = 'Hors ligne'; }
+      else if (e.status === 403) { $('dev').textContent = 'Accès refusé'; explain(e); }
+      if (n === seq) { poll(e.status === 429 ? 60000 : 8000); }
+    });
+  }
+  // Sans appareil actif, on reveille le telephone s'il est visible chez Spotify
+  function device() {
+    if (active) { return Promise.resolve(''); }
+    return api('GET', '/me/player/devices').then(function (r) {
+      var l = ((r && r.devices) || []).filter(function (d) { return d.id && !d.is_restricted; });
+      var d = l.filter(function (x) { return x.is_active; })[0] || l.filter(function (x) { return x.type === 'Smartphone'; })[0];
+      if (!d) { var e = new Error('nodevice'); e.nodevice = true; throw e; }
+      return '?device_id=' + encodeURIComponent(d.id);
+    });
+  }
+  function act(fn) {
+    if (busy) { return; }
+    busy = true; seq++; clearTimeout(pollT);
+    function done() { busy = false; seq++; poll(700); }
+    fn().then(done, function (e) { explain(e); done(); });
   }
   $('play').onclick = function () {
-    playing = !playing;
-    $('picon').setAttribute('d', playing ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4v16l13-8z');
+    act(function () {
+      if (playing) { pos += Date.now() - at; playing = false; icon(); bar(); return api('PUT', '/me/player/pause'); }
+      return device().then(function (q) { return api('PUT', '/me/player/play' + q); });
+    });
   };
-  $('prev').onclick = function () { load(cur - 1); };
-  $('next').onclick = function () { load(cur + 1); };
+  $('next').onclick = function () { act(function () { return device().then(function (q) { return api('POST', '/me/player/next' + q); }); }); };
+  $('prev').onclick = function () { act(function () { return device().then(function (q) { return api('POST', '/me/player/previous' + q); }); }); };
+  $('state').onclick = function () { poll(0); };
 
-  $('t1').onclick = function () {
-    var on = this.classList.toggle('on');
-    $('v1').textContent = on ? 'Allumé' : 'Éteint';
+  // --- Playlists
+  $('lists').onclick = function () {
+    show('panel', true);
+    if ($('plist').children.length) { return; }
+    $('plist').textContent = 'Chargement…';
+    api('GET', '/me/playlists?limit=50').then(function (r) {
+      $('plist').textContent = '';
+      var l = ((r && r.items) || []).filter(function (p) { return p; });
+      if (!l.length) { $('plist').textContent = 'Aucune playlist sur ce compte.'; }
+      l.forEach(function (p) {
+        var b = document.createElement('button'), i = document.createElement('i'), t = document.createElement('b');
+        b.className = 'pl'; pic(i, p.images, 80); t.textContent = p.name;
+        b.appendChild(i); b.appendChild(t);
+        b.onclick = function () {
+          show('panel', false);
+          act(function () { return device().then(function (q) { return api('PUT', '/me/player/play' + q, { context_uri: p.uri }); }); });
+        };
+        $('plist').appendChild(b);
+      });
+    }).catch(function (e) { $('plist').textContent = ''; show('panel', false); explain(e); });
   };
-  function net() { $('v2').textContent = navigator.onLine ? 'Connecté' : 'Hors ligne'; }
-  $('t2').onclick = net;
-  window.addEventListener('online', net);
-  window.addEventListener('offline', net);
+  $('close').onclick = function () { show('panel', false); };
+  $('go').onclick = login;
 
-  // Compteur d'images par seconde (60 = parfait) + avance de la barre
-  var frames = 0, t0 = 0, last = 0;
-  function frame(t) {
-    if (!t0) { t0 = last = t; }
-    frames++;
-    if (playing) {
-      pos += Math.min((t - last) / 1000, 1);
-      if (pos >= TRACKS[cur].s) { load(cur + 1); } else { progress(); }
-    }
-    last = t;
-    if (t - t0 >= 1000) {
-      $('fpsv').textContent = Math.round(frames * 1000 / (t - t0)) + ' images/s';
-      frames = 0; t0 = t;
-    }
-    requestAnimationFrame(frame);
-  }
+  document.addEventListener('touchmove', function (e) {
+    if (!$('plist').contains(e.target)) { e.preventDefault(); }
+  }, { passive: false });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { clock(); poll(0); } });
 
-  document.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
-  tick(); setInterval(tick, 1000);
-  load(0); net();
-  requestAnimationFrame(frame);
+  // --- Demarrage
+  clock(); setInterval(clock, 1000); setInterval(bar, 500);
+  var q = {};
+  location.search.slice(1).split('&').forEach(function (p) { var i = p.indexOf('='); if (i > 0) { q[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1)); } });
+  if (q.code || q.error) {
+    var good = q.state && q.state === get('state'), ver = get('verifier');
+    history.replaceState(null, '', location.pathname);
+    set('state', null); set('verifier', null);
+    if (q.code && good && ver) {
+      tokenCall({ grant_type: 'authorization_code', code: q.code, redirect_uri: REDIRECT, code_verifier: ver })
+        .then(function () { poll(0); }, function () { askLogin('La connexion a échoué. Réessaie.'); });
+    } else if (get('refresh')) { poll(0); }
+    else { askLogin(q.error ? 'Tu as refusé l\'accès à Spotify. Tu peux réessayer.' : 'La connexion n\'a pas abouti. Réessaie depuis cette page.'); }
+  } else if (get('refresh')) { poll(0); } else { askLogin(); }
 })();
 </script>
 </body>
