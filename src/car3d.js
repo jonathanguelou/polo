@@ -19,16 +19,16 @@ function Car3D(canvas, model) {
   [0, 1, 2, 0, 2, 3].forEach(function (q, j) { X[ni + j] = nv + q; });
 
   // --- WebGL
-  var gl, prog, U, self = this, yaw = -.62, pitch = .2, vy = 0, goal = null, drag = null, raf = 0, last = 0, touched = 0;
+  var gl, prog, U, self = this, yaw = -.62, pitch = .2, vy = 0, goal = null, drag = null, raf = 0, last = 0, touched = 0, dark = 0;
   var VS = 'attribute vec3 p,n;attribute vec4 c;uniform mat4 m;varying vec3 P,Q;varying vec4 K;void main(){P=p;Q=n;K=c;gl_Position=m*vec4(p,1.);}';
-  var FS = 'precision mediump float;varying vec3 P,Q;varying vec4 K;uniform vec3 e;uniform float s;void main(){' +
+  var FS = 'precision mediump float;varying vec3 P,Q;varying vec4 K;uniform vec3 e;uniform float s,k;void main(){' +
     'if(s>.5){float d=length(vec2(P.x/2.45,P.z/1.3));float a=.5*pow(clamp(1.-d,0.,1.),1.3);gl_FragColor=vec4(vec3(.08,.09,.11)*a,a);return;}' +
     'vec3 v=normalize(e-P),n=normalize(Q);if(dot(n,v)<0.)n=-n;' +
     'float d=max(dot(n,normalize(vec3(.35,.85,.45))),0.),f=pow(1.-max(dot(n,v),0.),3.);vec3 r=reflect(-v,n);' +
     'float sky=smoothstep(.02,.22,r.y)*.6+smoothstep(.6,.75,r.y)*.4;' +
     'vec3 env=mix(vec3(.2,.21,.23),vec3(.86,.92,1.),sky);' +
     'float sp=pow(max(dot(r,normalize(vec3(.35,.85,.45))),0.),40.);' +
-    'vec3 c=K.rgb*(.5+.65*d)+env*K.a*(.05+.1*sky+.55*f)+vec3(sp*.35*K.a);' +
+    'vec3 c=K.rgb*(.5+.65*d)*(1.-.15*k)+env*K.a*(.05+.1*sky+(.55+.25*k)*f)+vec3(sp*.35*K.a);' +
     'gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(.82)),1.);}';
   function buf(data) { var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); return b; }
   function setup() {
@@ -38,7 +38,7 @@ function Car3D(canvas, model) {
     [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]].forEach(function (d) { var h = gl.createShader(d[0]); gl.shaderSource(h, d[1]); gl.compileShader(h); gl.attachShader(prog, h); });
     gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { return false; }
     gl.useProgram(prog);
-    U = { m: gl.getUniformLocation(prog, 'm'), e: gl.getUniformLocation(prog, 'e'), s: gl.getUniformLocation(prog, 's') };
+    U = { m: gl.getUniformLocation(prog, 'm'), e: gl.getUniformLocation(prog, 'e'), s: gl.getUniformLocation(prog, 's'), k: gl.getUniformLocation(prog, 'k') };
     [['p', V, 3], ['n', N, 3], ['c', C, 4]].forEach(function (d) { buf(d[1]); var l = gl.getAttribLocation(prog, d[0]); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, d[2], gl.FLOAT, false, 0, 0); });
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, X, gl.STATIC_DRAW);
     gl.enable(gl.DEPTH_TEST); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0, 0);
@@ -55,7 +55,7 @@ function Car3D(canvas, model) {
     var t = [-(R[0] * eye[0] + R[1] * eye[1] + R[2] * eye[2]), -(T[0] * eye[0] + T[1] * eye[1] + T[2] * eye[2]), -(F[0] * eye[0] + F[1] * eye[1] + F[2] * eye[2])];
     var Kx = k, Y = k * asp;
     gl.uniformMatrix4fv(U.m, false, new Float32Array([R[0] * Kx, T[0] * Y, F[0] * a, -F[0], R[1] * Kx, T[1] * Y, F[1] * a, -F[1], R[2] * Kx, T[2] * Y, F[2] * a, -F[2], t[0] * Kx, t[1] * Y, t[2] * a + b, -t[2]]));
-    gl.uniform3f(U.e, eye[0], eye[1], eye[2]);
+    gl.uniform3f(U.e, eye[0], eye[1], eye[2]); gl.uniform1f(U.k, dark);
     gl.enable(gl.BLEND); gl.depthMask(false); gl.uniform1f(U.s, 1); gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, ni * 2);
     gl.disable(gl.BLEND); gl.depthMask(true); gl.uniform1f(U.s, 0); gl.drawElements(gl.TRIANGLES, ni, gl.UNSIGNED_SHORT, 0);
   }
@@ -91,6 +91,7 @@ function Car3D(canvas, model) {
   self.look = function (y, p) { if (y !== undefined) { yaw = y; pitch = p; } draw(); };
   // En roulant on passe derriere la voiture, a l'arret on revient de trois quarts ; le doigt garde la main 20 s
   var mode = null;
+  self.night = function (on) { dark = on ? 1 : 0; kick(); };
   self.driving = function (on) { if (on !== mode && Date.now() - touched > 20000 && !drag) { mode = on; goal = on ? [PI, .3] : [-.62, .2]; kick(); } };
   self.triangles = ni / 3;
   if (self.ok) { kick(); }

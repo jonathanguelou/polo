@@ -13,10 +13,12 @@
 <style>/* Leaflet 1.9.4, licence BSD-2 */
 @@LEAFLET_CSS@@</style>
 <style>
+:root { --ink: #14171a; --inv: #fff; --soft: #58626d; --panel: #fafbfc; --pop: #fff; --card: #eef0f3; --main: #f4f5f7; --dock: #e4e7eb; --line: #dde1e6; --land: #e9e6df; --blue: #2f6fed; --stage: transparent; }
+:root.night { --ink: #dfe3e7; --inv: #14171a; --soft: #9aa4ae; --panel: #15181b; --pop: #22272c; --card: #22272c; --main: #1a1d21; --dock: #0d0f11; --line: #343b42; --land: #24282d; --blue: #6c9cf5; --stage: #3d4751; }
 /* Ecrit pour Safari iOS 12 : pas de flex-gap, clamp, inset, aspect-ratio ni ?. */
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-html, body { height: 100%; overflow: hidden; background: #e4e7eb; }
-body { color: #14171a; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; -webkit-user-select: none; user-select: none; }
+html, body { height: 100%; overflow: hidden; background: var(--dock); }
+body { color: var(--ink); font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; -webkit-user-select: none; user-select: none; }
 button { font: inherit; color: inherit; background: none; border: 0; }
 .hide { display: none !important; }
 /* Positions absolues et non une grille : Safari iOS 12 donne une hauteur nulle a une ligne en 1fr dans un bloc fixe */
@@ -25,25 +27,25 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 #dock { left: 0; right: 0; bottom: 0; height: 96px; }
 #car { left: 0; top: 0; bottom: 296px; width: 348px; }
 #player { left: 12px; bottom: 108px; width: 324px; height: 180px; }
-#left { position: absolute; left: 0; top: 0; bottom: 96px; width: 348px; background: #fafbfc; }
+#left { position: absolute; left: 0; top: 0; bottom: 96px; width: 348px; background: var(--panel); }
 #main { left: 348px; right: 0; top: 0; bottom: 96px; }
 [data-view=music] #player { left: 0; top: 0; bottom: 96px; width: 50%; height: auto; }
 [data-view=music] #main { left: 50%; }
 #car { overflow: hidden; }
 [data-view=music] #car, [data-view=music] #left { display: none; }
 #car3d { position: absolute; left: 0; top: 96px; bottom: 118px; width: 100%; height: calc(100% - 214px); display: block; touch-action: none; }
-#sig { position: absolute; top: 16px; right: 16px; font-size: 16px; color: #58626d; z-index: 1; }
+#sig { position: absolute; top: 16px; right: 16px; font-size: 16px; color: var(--soft); z-index: 1; }
 #sig i { display: inline-block; width: 10px; height: 10px; border-radius: 5px; background: #a9b2bb; margin-right: 7px; } #sig.ok i { background: #1f9d55; } #sig.mid i { background: #d98a00; }
 #sig b { font-weight: 500; }
-#name { position: absolute; left: 0; right: 0; bottom: 84px; text-align: center; font-size: 17px; line-height: 1.2; font-weight: 600; color: #58626d; }
+#name { position: absolute; left: 0; right: 0; bottom: 84px; text-align: center; font-size: 17px; line-height: 1.2; font-weight: 600; color: var(--soft); }
 #stats { position: absolute; left: 12px; right: 12px; bottom: 0; height: 78px; display: flex; }
-#stats div { flex: 1; min-width: 0; background: #eef0f3; border-radius: 14px; padding: 11px 0 0 12px; margin-left: 8px; } #stats div:first-child { margin-left: 0; }
-#stats span, #stats p { font-size: 15px; color: #58626d; white-space: nowrap; } #stats b { font-size: 25px; font-weight: 600; color: #14171a; font-variant-numeric: tabular-nums; }
-#player { background: #fff; padding: 32px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-width: 0; min-height: 0; }
-#cover { width: 340px; height: 340px; border-radius: 16px; background: #e4e7eb center / cover no-repeat; flex: none; }
+#stats div { flex: 1; min-width: 0; background: var(--card); border-radius: 14px; padding: 11px 0 0 12px; margin-left: 8px; } #stats div:first-child { margin-left: 0; }
+#stats span, #stats p { font-size: 15px; color: var(--soft); white-space: nowrap; } #stats b { font-size: 25px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+#player { background: var(--panel); padding: 32px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-width: 0; min-height: 0; }
+#cover { width: 340px; height: 340px; border-radius: 16px; background: var(--dock) center / cover no-repeat; flex: none; }
 #info { width: 100%; text-align: center; }
 /* Petit lecteur, vue Carte */
-[data-view=map] #player { display: grid; grid-template-columns: 64px minmax(0, 1fr); grid-template-rows: auto 5px auto; grid-column-gap: 14px; grid-row-gap: 11px; align-content: center; align-items: center; padding: 12px 16px; background: #eef0f3; border-radius: 18px; }
+[data-view=map] #player { display: grid; grid-template-columns: 64px minmax(0, 1fr); grid-template-rows: auto 5px auto; grid-column-gap: 14px; grid-row-gap: 11px; align-content: center; align-items: center; padding: 12px 16px; background: var(--card); border-radius: 18px; }
 [data-view=map] #cover { width: 64px; height: 64px; border-radius: 11px; }
 [data-view=map] #track, [data-view=map] #bar { height: 5px; }
 [data-view=map] .ctl { width: 66px; height: 66px; margin: 0 10px; } [data-view=map] .ctl svg { width: 34px; height: 34px; }
@@ -52,61 +54,63 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 [data-view=map] #track, [data-view=map] #ctls { grid-column: 1 / 3; }
 #title, #artist { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #title { font-size: 27px; font-weight: 600; line-height: 1.25; }
-#artist { font-size: 21px; color: #58626d; margin-top: 4px; min-height: 26px; }
-#track { flex: none; width: 100%; height: 6px; border-radius: 3px; background: #dde1e6; overflow: hidden; }
-#bar { width: 100%; height: 6px; background: #14171a; -webkit-transform-origin: 0 0; transform-origin: 0 0; -webkit-transform: scaleX(0); transform: scaleX(0); }
+#artist { font-size: 21px; color: var(--soft); margin-top: 4px; min-height: 26px; }
+#track { flex: none; width: 100%; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+#bar { width: 100%; height: 6px; background: var(--ink); -webkit-transform-origin: 0 0; transform-origin: 0 0; -webkit-transform: scaleX(0); transform: scaleX(0); }
 #ctls { display: flex; align-items: center; justify-content: center; }
 .ctl { width: 88px; height: 88px; border-radius: 44px; margin: 0 5px; flex: none; }
 .ctl svg { width: 44px; height: 44px; fill: currentColor; display: block; margin: 0 auto; }
-#play { background: #14171a; color: #fff; }
+#play { background: var(--ink); color: var(--inv); }
 .ctl:active, .pl:active, .app:active, .mb:active { opacity: .6; }
-#main { background: #f4f5f7; }
+#main { background: var(--main); }
 .view { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
 #v-music, [data-view=music] #v-map { display: none; }
 [data-view=music] #v-music { display: flex; flex-direction: column; }
-#map { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: #e9e6df; z-index: 0; }
-#mbs { position: absolute; top: 16px; right: 16px; z-index: 1; background: #fff; border-radius: 18px; overflow: hidden; }
+.leaflet-container { background: var(--land); }
+.leaflet-container .leaflet-control-attribution { background: var(--pop); color: var(--soft); }
+#map { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: var(--land); z-index: 0; }
+#mbs { position: absolute; top: 16px; right: 16px; z-index: 1; background: var(--pop); border-radius: 18px; overflow: hidden; }
 .mb { display: block; width: 68px; height: 68px; }
 .mb svg { width: 32px; height: 32px; display: block; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-#center.on { color: #2f6fed; }
+#center.on { color: var(--blue); }
 #hud { position: absolute; top: 16px; left: 16px; right: 100px; z-index: 1; pointer-events: none; }
 #speed { position: absolute; top: 14px; left: 0; width: 100%; text-align: center; z-index: 1; pointer-events: none; }
 #kmh { font-size: 88px; font-weight: 600; line-height: 1; letter-spacing: -3px; font-variant-numeric: tabular-nums; }
-#speed span { font-size: 20px; color: #58626d; }
-#gps { display: inline-block; background: #14171a; color: #fff; font-size: 20px; line-height: 1.3; padding: 14px 20px; border-radius: 18px; }
+#speed span { font-size: 20px; color: var(--soft); }
+#gps { display: inline-block; background: var(--ink); color: var(--inv); font-size: 20px; line-height: 1.3; padding: 14px 20px; border-radius: 18px; }
 #mhead { display: flex; align-items: center; justify-content: space-between; padding: 22px 28px 10px; flex: none; }
 #mhead h2 { font-size: 30px; font-weight: 600; white-space: nowrap; }
-#link { font-size: 18px; font-weight: 500; background: #e4e7eb; border-radius: 22px; padding: 12px 18px; margin-left: 12px; white-space: nowrap; }
-#demo { display: inline-block; pointer-events: auto; background: #d98a00; color: #14171a; font-size: 18px; font-weight: 600; padding: 13px 20px; border-radius: 18px; margin-right: 8px; }
-#plist { flex: 1; min-height: 0; overflow-y: scroll; -webkit-overflow-scrolling: touch; padding: 0 16px 16px; font-size: 22px; color: #58626d; }
-.pl { display: flex; align-items: center; width: 100%; padding: 10px 12px; text-align: left; font-size: 24px; color: #14171a; }
-.pl i { width: 72px; height: 72px; border-radius: 10px; background: #dde1e6 center / cover no-repeat; margin-right: 20px; flex: none; }
+#link { font-size: 18px; font-weight: 500; background: var(--dock); border-radius: 22px; padding: 12px 18px; margin-left: 12px; white-space: nowrap; }
+#demo { display: inline-block; pointer-events: auto; background: #d98a00; color: #101214; font-size: 18px; font-weight: 600; padding: 13px 20px; border-radius: 18px; margin-right: 8px; }
+#plist { flex: 1; min-height: 0; overflow-y: scroll; -webkit-overflow-scrolling: touch; padding: 0 16px 16px; font-size: 22px; color: var(--soft); }
+.pl { display: flex; align-items: center; width: 100%; padding: 10px 12px; text-align: left; font-size: 24px; color: var(--ink); }
+.pl i { width: 72px; height: 72px; border-radius: 10px; background: var(--line) center / cover no-repeat; margin-right: 20px; flex: none; }
 .pl b { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#dock { background: #e4e7eb; display: flex; align-items: center; padding: 0 28px; }
+#dock { background: var(--dock); display: flex; align-items: center; padding: 0 28px; }
 .side { flex: 1; min-width: 0; }
 #time { font-size: 34px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
-#date, #state span { font-size: 17px; color: #58626d; }
+#date, #state span { font-size: 17px; color: var(--soft); }
 #state { text-align: right; }
 #dev { display: block; font-size: 22px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .app { width: 72px; height: 72px; border-radius: 18px; margin: 0 10px; color: #fff; flex: none; position: relative; }
 .app svg { width: 38px; height: 38px; display: block; margin: 0 auto; fill: currentColor; }
 #a-map { background: #1f9d55; } #a-music { background: #d6304a; }
-.app.on::after { content: ""; position: absolute; left: 24px; right: 24px; bottom: -8px; height: 4px; border-radius: 2px; background: #14171a; }
-.center { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 2; background: #f4f5f7; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px; text-align: center; }
+.app.on::after { content: ""; position: absolute; left: 24px; right: 24px; bottom: -8px; height: 4px; border-radius: 2px; background: var(--ink); }
+.center { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 2; background: var(--main); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px; text-align: center; }
 .center h1 { font-size: 40px; font-weight: 600; }
-.center p { font-size: 22px; line-height: 1.4; color: #58626d; margin: 16px 0 32px; max-width: 620px; }
-.big { background: #14171a; color: #fff; font-size: 26px; font-weight: 600; padding: 24px 40px; border-radius: 44px; }
+.center p { font-size: 22px; line-height: 1.4; color: var(--soft); margin: 16px 0 32px; max-width: 620px; }
+.big { background: var(--ink); color: var(--inv); font-size: 26px; font-weight: 600; padding: 24px 40px; border-radius: 44px; }
 #l-web { display: flex; flex-direction: column; align-items: center; }
-#l-web .big { min-width: 340px; margin-bottom: 14px; } .big.alt { background: #dde1e6; color: #14171a; }
+#l-web .big { min-width: 340px; margin-bottom: 14px; } .big.alt { background: var(--line); color: var(--ink); }
 #l-ipad { display: flex; align-items: flex-start; justify-content: center; }
 .stepb { width: 380px; padding: 0 20px; } .stepb h2 { font-size: 24px; font-weight: 600; margin-top: 22px; } .stepb p { font-size: 19px; margin: 8px 0 0; }
 #qr1 { display: inline-block; background: #fff; padding: 16px; border-radius: 16px; } #qr1 img { display: block; width: 208px; height: 208px; image-rendering: pixelated; }
 #shot { display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; height: 240px; border-radius: 16px; padding: 24px; }
 #cam { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; font-size: 100px; }
-.small { font-size: 22px; color: #58626d; padding: 24px; margin-top: 12px; }
+.small { font-size: 22px; color: var(--soft); padding: 24px; margin-top: 12px; }
 #qrbox { background: #fff; padding: 20px; border-radius: 16px; }
 #qrbox img { display: block; width: 46vh; height: 46vh; max-width: 80vw; max-height: 80vw; image-rendering: pixelated; }
-#toast { position: fixed; left: 50%; bottom: 116px; z-index: 3; width: 620px; max-width: 92%; margin-left: -310px; background: #14171a; color: #fff; font-size: 22px; line-height: 1.35; padding: 20px 28px; border-radius: 20px; text-align: center; }
+#toast { position: fixed; left: 50%; bottom: 116px; z-index: 3; width: 620px; max-width: 92%; margin-left: -310px; background: var(--ink); color: var(--inv); font-size: 22px; line-height: 1.35; padding: 20px 28px; border-radius: 20px; text-align: center; }
 .leaflet-control-attribution { font-size: 12px; }
 @media (orientation: portrait) {
   #main { left: 0; bottom: 386px; }
@@ -135,6 +139,14 @@ button { font: inherit; color: inherit; background: none; border: 0; }
   .app { width: 60px; height: 60px; margin: 0 6px; } .app.on::after { left: 18px; right: 18px; }
   #dock { padding: 0 16px; } #date, #state span { display: none; }
 }
+#car3d { background: radial-gradient(ellipse 50% 46% at 50% 56%, var(--stage), transparent); }
+.night #a-map { background: #187a43; } .night #a-music { background: #a92539; } .night #cover, .night .pl i { opacity: .88; }
+#dl, #dr { display: flex; align-items: center; } #dl .side0 { flex: none; }
+#wx { display: flex; align-items: center; margin-left: 22px; min-width: 0; } #wx svg { width: 40px; height: 40px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+#wx div { margin-left: 10px; min-width: 0; } #deg { display: block; font-size: 25px; font-weight: 600; line-height: 1.15; } #rain { display: block; font-size: 16px; line-height: 1.15; color: var(--soft); } #rain.wet { color: var(--blue); font-weight: 600; }
+#state { flex: 1; min-width: 0; } #theme { width: 60px; height: 60px; border-radius: 30px; flex: none; margin-left: 16px; } #theme:active { opacity: .6; } #theme svg { width: 30px; height: 30px; display: block; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (orientation: portrait) { #date { display: none; } #dock { padding: 0 20px; } }
+@media (max-width: 600px) { #dock { padding: 0 12px; } #rain, #state { display: none; } #dr { justify-content: flex-end; } #dl { flex: 2; } #wx { margin-left: 8px; } #wx div { margin-left: 4px; } #deg { font-size: 18px; } .app { margin: 0 3px; } #wx svg { width: 28px; height: 28px; } #time { font-size: 26px; } #theme { margin-left: 0; width: 48px; } }
 </style>
 </head>
 <body data-view="map">
@@ -177,10 +189,10 @@ button { font: inherit; color: inherit; background: none; border: 0; }
     <div class="view" id="v-music"><div id="mhead"><h2>Mes playlists</h2><button id="link">Connecter un iPad</button></div><div id="plist"></div></div>
   </div>
   <div id="dock">
-    <div class="side"><div id="time">--:--</div><div id="date"></div></div>
+    <div class="side" id="dl"><div class="side0"><div id="time">--:--</div><div id="date"></div></div><div id="wx" class="hide"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="wxi" d=""/></svg><div><b id="deg"></b><span id="rain"></span></div></div></div>
     <button class="app" id="a-map" aria-label="Carte"><svg viewBox="0 0 24 24"><path d="M21 3L3 10.6v1.6l7.2 1.6L11.800 21h1.600z"/></svg></button>
     <button class="app" id="a-music" aria-label="Musique"><svg viewBox="0 0 24 24"><path d="M9 4v10.600A3.500 3.500 0 1 0 11 17.700V8h7V4z"/></svg></button>
-    <button class="side" id="state"><span>Le son sort de</span><strong id="dev">…</strong></button>
+    <div class="side" id="dr"><button id="state"><span>Le son sort de</span><strong id="dev">…</strong></button><button id="theme" aria-label="Passer en mode jour ou nuit"><svg viewBox="0 0 24 24"><path id="thi" d=""/></svg></button></div>
   </div>
 </div>
 
@@ -427,12 +439,35 @@ button { font: inherit; color: inherit; background: none; border: 0; }
   // --- Carte
   var map = null, me = null, halo = null, follow = true, watch = null, spot = null;
   function pill(m) { $('gps').textContent = m || ''; show('gps', !!m); }
+  // De nuit, chaque tuile est assombrie une seule fois a son arrivee : un filtre CSS permanent ferait ramer l'iPad
+  var tiles = null, Tiles = L.TileLayer.extend({ createTile: function (co, done) {
+    if (!night) { return L.TileLayer.prototype.createTile.call(this, co, done); }
+    var c = document.createElement('canvas'), im = new Image(); c.width = c.height = 256; c.setAttribute('role', 'presentation');
+    im.crossOrigin = 'anonymous';
+    im.onload = function () {
+      var x = c.getContext('2d'); x.drawImage(im, 0, 0, 256, 256);
+      try { var d = x.getImageData(0, 0, 256, 256); darken(d.data); x.putImageData(d, 0, 0); }
+      catch (e) { x.fillStyle = 'rgba(13,15,17,.72)'; x.fillRect(0, 0, 256, 256); }
+      c.complete = true; done(null, c);
+    };
+    im.onerror = function () { c.complete = true; done(new Error('tuile'), c); };
+    im.src = this.getTileUrl(co); return c;
+  } }), LUT = null;
+  function darken(p) { // negatif, teintes conservees, contrastes remontes dans les sombres
+    var i, n = p.length, a, b, c;
+    if (!LUT) { LUT = new Uint8Array(1024); for (i = 0; i < 1024; i++) { a = Math.max(0, Math.min(255, i - 384)) / 255; LUT[i] = 20 + 195 * Math.pow(a, .72); } }
+    for (i = 0; i < n; i += 4) {
+      a = 255 - p[i]; b = 255 - p[i + 1]; c = 255 - p[i + 2];
+      var x = -.574 * a + 1.43 * b + .144 * c, y = .426 * a + .43 * b + .144 * c, z = .426 * a + 1.43 * b - .856 * c, l = (.3 * x + .59 * y + .11 * z) * .45; // un peu moins de couleur, un peu plus froid
+      p[i] = LUT[384 + (l + .55 * x - 3 | 0)]; p[i + 1] = LUT[384 + (l + .55 * y | 0)]; p[i + 2] = LUT[384 + (l + .55 * z + 7 | 0)];
+    }
+  }
   function initMap() {
     if (map) { map.invalidateSize(false); return; }
     var last = null; try { last = JSON.parse(get('pos')); } catch (e) {}
     map = L.map('map', { zoomControl: false, fadeAnimation: false, attributionControl: false });
     L.control.attribution({ prefix: false }).addTo(map);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, keepBuffer: 1, attribution: '© OpenStreetMap' }).addTo(map);
+    tiles = new Tiles('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, keepBuffer: 1, crossOrigin: 'anonymous', attribution: '© OpenStreetMap, météo Open-Meteo' }).addTo(map);
     if (last) { map.setView(last, 16); } else { map.setView([46.6, 2.4], 6); }
     map.on('dragstart', function () { follow = false; $('center').classList.remove('on'); });
     locate();
@@ -447,6 +482,60 @@ button { font: inherit; color: inherit; background: none; border: 0; }
       pill(e.code === 1 ? 'Localisation refusée. Autorise-la dans Réglages, Confidentialité' : 'Position introuvable');
     }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
   }
+  // --- Jour / nuit : selon la hauteur du soleil la ou l'on est ; le bouton force l'autre mode jusqu'au prochain lever ou coucher
+  var night = false, forced = null; try { forced = JSON.parse(get('theme')); } catch (e) {}
+  function place() { if (spot) { return spot; } try { return JSON.parse(get('pos')); } catch (e) { return null; } }
+  function sunDown() {
+    var p = place() || [46.6, 2.4], R = Math.PI / 180, d = Date.now() / 86400000 - 10957.5, g = (357.529 + .98560028 * d) * R, q = 280.459 + .98564736 * d;
+    var l = (q + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) * R, e = 23.439 * R, ra = Math.atan2(Math.cos(e) * Math.sin(l), Math.cos(l)), dec = Math.asin(Math.sin(e) * Math.sin(l));
+    var H = (18.697375 + 24.065709824279 * d) * 15 * R + p[1] * R - ra;
+    return Math.asin(Math.sin(p[0] * R) * Math.sin(dec) + Math.cos(p[0] * R) * Math.cos(dec) * Math.cos(H)) < -.0145;
+  }
+  function theme() {
+    var sun = sunDown(); if (forced && forced.sun !== sun) { forced = null; set('theme', null); }
+    var n = forced ? forced.night : sun;
+    if (n !== night || !$('thi').getAttribute('d')) {
+      night = n; document.documentElement.className = n ? 'night' : '';
+      $('thi').setAttribute('d', n ? SUN : MOON);
+      if (car) { car.night(n); } if (tiles) { tiles.redraw(); }
+      sky();
+    }
+  }
+  var MOON = 'M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z', SUN = 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400';
+  $('theme').onclick = function () { var sun = sunDown(), n = !night; forced = n === sun ? null : { night: n, sun: sun }; set('theme', forced ? JSON.stringify(forced) : null); theme(); };
+
+  // --- Meteo Open-Meteo : temperature et pluie par quart d'heure. La position envoyee est arrondie a 1 km environ
+  var CLOUD = 'M7 18.500a4.300 4.300 0 0 1-.4-8.600 5.800 5.800 0 0 1 11-1 4.800 4.800 0 0 1-.4 9.600z', UP = 'M7 14.500a4 4 0 0 1-.3-8 5.500 5.500 0 0 1 10.500-1 4.500 4.500 0 0 1-.2 9z';
+  var wx = null, wxAt = 0, wxTry = 0, wxPos = null;
+  function hm(t) { var d = new Date(t * 1000); return d.getHours() + '\u00a0h\u00a0' + two(d.getMinutes()); }
+  function sky() {
+    var now = Date.now() / 1000; show('wx', !!wx && Date.now() - wxAt < 3600000); if (!wx) { return; }
+    var k = wx.code, snow = (k > 70 && k < 78) || k === 85 || k === 86;
+    $('deg').textContent = Math.round(wx.temp).toString().replace('-', '\u2212') + '°';
+    // chaque valeur couvre le quart d'heure qui precede son heure
+    var s = wx.rain.filter(function (q) { return q[0] > now && q[0] - 900 < now + 3600; }), i, on = -1, off = -1, w = snow ? 'Neige' : 'Pluie', t;
+    for (i = 0; i < s.length; i++) { if (s[i][1] >= .1) { if (on < 0) { on = i; } } else if (on >= 0 && off < 0) { off = i; } }
+    if (s.length && on < 0 && k > 50 && k < 95) { k = 3; } // averses alentour mais rien de prevu ici
+    $('wxi').setAttribute('d', k >= 95 ? UP + 'M12.500 13l-2.500 4h4l-2.500 4.500' : snow ? UP + 'M8 18v.01M12 18v.01M16 18v.01M10 21v.01M14 21v.01' : k > 50 ? UP + 'M8.500 17.500l-1 3M12.500 17.500l-1 3M16.500 17.500l-1 3' :
+      k > 44 ? 'M4 8h16M6 12h12M4 16h16' : k > 2 ? CLOUD : k === 2 ? CLOUD : wx.day ? SUN : MOON);
+    if (!s.length) { t = ''; } else if (on < 0) { t = "Pas de pluie dans l'heure"; } else if (on > 0) { t = w + ' vers ' + hm(s[on][0] - 900); }
+    else { t = off > 0 ? w + " jusqu'à " + hm(s[off][0] - 900) : w + " pendant 1\u00a0h"; }
+    $('rain').textContent = t; $('rain').className = on >= 0 ? 'wet' : '';
+  }
+  function weather() {
+    if (demo || document.hidden) { return; }
+    var p = place(), t = Date.now(); if (!p) { return; }
+    var far = wxPos && (Math.abs(p[0] - wxPos[0]) > .08 || Math.abs(p[1] - wxPos[1]) > .11);
+    if (t - wxTry < 60000 || (t - wxAt < 600000 && !far)) { return; }
+    wxTry = t;
+    timed(fetch('https://api.open-meteo.com/v1/forecast?latitude=' + p[0].toFixed(2) + '&longitude=' + p[1].toFixed(2) +
+      '&current=temperature_2m,weather_code,is_day&minutely_15=precipitation&past_minutely_15=1&forecast_minutely_15=12&timeformat=unixtime')).then(function (r) { if (!r.ok) { throw new Error('meteo'); } return r.json(); }).then(function (j) {
+      var m = j.minutely_15; if (demo) { return; }
+      wx = { temp: j.current.temperature_2m, code: j.current.weather_code, day: j.current.is_day, rain: m.time.map(function (x, i) { return [x, m.precipitation[i] || 0]; }) };
+      wxAt = Date.now(); wxPos = p; sky();
+    }).catch(function () {});
+  }
+
   // --- Trajet : distance, moyenne, altitude. Repart a zero apres 30 min sans rouler
   var trip = null; try { trip = JSON.parse(get('trip')); } catch (e) {}
   if (!trip || Date.now() - trip.t > 1800000) { trip = { m: 0, s: 0, t: 0 }; }
@@ -465,12 +554,12 @@ button { font: inherit; color: inherit; background: none; border: 0; }
   }
   function signal(c, m) { $('sig').className = c; $('sigt').textContent = m; }
   var car = null;
-  setTimeout(function () { try { car = new Car3D($('car3d'), POLO_MODEL); } catch (e) {} }, 60);
+  setTimeout(function () { try { car = new Car3D($('car3d'), POLO_MODEL); car.night(night); } catch (e) {} }, 60);
   stats();
 
   function moved(p) {
     var c = p.coords, ll = [c.latitude, c.longitude], first = !spot, good = c.accuracy <= 60;
-    spot = ll; set('pos', JSON.stringify(ll));
+    spot = ll; set('pos', JSON.stringify(ll)); if (first) { theme(); weather(); }
     if (!me) {
       halo = L.circle(ll, { radius: c.accuracy, stroke: false, fillColor: '#2f6fed', fillOpacity: .14, interactive: false }).addTo(map);
       me = L.marker(ll, { interactive: false, icon: L.divIcon({ className: '', iconSize: [48, 48], iconAnchor: [24, 24],
@@ -515,7 +604,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
   document.addEventListener('touchmove', function (e) {
     if (!$('plist').contains(e.target)) { e.preventDefault(); }
   }, { passive: false });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) { clock(); poll(0); if (map) { locate(); } } });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { clock(); poll(0); theme(); sky(); weather(); if (map) { locate(); } } });
 
   // --- Appairage : l'ordinateur se connecte, l'iPad recoit l'acces par QR code
   // (la page de connexion Spotify ne marche plus dans Safari iOS 12)
@@ -575,6 +664,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
       n++; var target = n % 50 < 38 ? 13.5 : 0; v += Math.max(-2.5, Math.min(1.6, target - v)); a += v / R;
       moved({ coords: { latitude: 48.8738 + Math.sin(a) * R / 111320, longitude: 2.295 + Math.cos(a) * R / 73200, accuracy: 6, speed: v, heading: ((360 - a * 57.2958) % 360 + 360) % 360, altitude: 58 + 6 * Math.sin(a) } });
     }
+    var q0 = Math.floor(Date.now() / 900000) * 900; wx = { temp: 7, code: 3, day: 1, rain: [1, 2, 3, 4, 5, 6].map(function (i) { return [q0 + i * 900, i === 3 || i === 4 ? .4 : 0]; }) }; wxAt = Date.now() + 1e10; sky();
     open('map'); go(); setInterval(go, 1000); poll(0);
   }
   $('try').onclick = startDemo;
@@ -584,7 +674,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
   function adopt(k) { if (key) { set('used', key); } set('access', null); set('refresh', k); poll(0); }
 
   // --- Demarrage
-  clock(); setInterval(clock, 1000); setInterval(bar, 500); open(get('view') === 'music' ? 'music' : 'map');
+  clock(); setInterval(clock, 1000); setInterval(bar, 500); theme(); setInterval(function () { theme(); sky(); weather(); }, 15000); open(get('view') === 'music' ? 'music' : 'map');
   var q = {};
   location.search.slice(1).split('&').forEach(function (p) { var i = p.indexOf('='); if (i > 0) { q[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1)); } });
   if (q.code || q.error) {
