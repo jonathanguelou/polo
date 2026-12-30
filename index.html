@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Polo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Polo">
+<style>
+/* Ecrit pour Safari iOS 12 : pas de flex-gap, clamp, inset ni aspect-ratio */
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; background: #0b0d10; }
+body { color: #f2f4f6; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif;
+  -webkit-user-select: none; user-select: none; }
+button { font: inherit; color: inherit; background: none; border: 0; }
+#app { position: fixed; top: 0; right: 0; bottom: 0; left: 0; padding: 16px;
+  display: grid; grid-gap: 16px;
+  grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr 1fr 132px;
+  grid-template-areas: "clock clock t1" "clock clock t2" "player player player"; }
+.box { background: #171b20; border-radius: 20px; }
+#clock { grid-area: clock; padding: 32px; display: flex; flex-direction: column; justify-content: center; }
+#time { font-size: 168px; font-size: 17vw; font-weight: 200; line-height: 1; letter-spacing: -4px;
+  font-variant-numeric: tabular-nums; }
+#date { font-size: 28px; color: #a3adb8; margin-top: 16px; }
+#fps { font-size: 20px; color: #a3adb8; margin-top: 32px; }
+#fps b { color: #f2f4f6; }
+.tile { text-align: left; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; }
+.tile:active { background: #242a31; }
+.tile span { font-size: 22px; color: #a3adb8; }
+.tile strong { font-size: 40px; font-weight: 500; }
+.tile.on { background: #2f6fed; }
+.tile.on span { color: #e3ecff; }
+#t1 { grid-area: t1; } #t2 { grid-area: t2; }
+#player { grid-area: player; display: flex; align-items: center; padding: 16px; position: relative; overflow: hidden; }
+#cover { width: 100px; height: 100px; border-radius: 12px; flex: none; }
+#info { flex: 1; min-width: 0; padding: 0 24px; }
+#title, #artist { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#title { font-size: 28px; font-weight: 500; }
+#artist { font-size: 20px; color: #a3adb8; margin-top: 4px; }
+.ctl { width: 88px; height: 88px; border-radius: 44px; flex: none; margin-left: 8px; }
+.ctl:active { background: #242a31; }
+.ctl svg { width: 40px; height: 40px; fill: currentColor; display: block; margin: 0 auto; }
+#bar { position: absolute; left: 0; bottom: 0; width: 100%; height: 4px; background: #2f6fed;
+  -webkit-transform-origin: 0 0; transform-origin: 0 0; -webkit-transform: scaleX(0); transform: scaleX(0); }
+@media (orientation: portrait) {
+  #app { grid-template-columns: 1fr 1fr; grid-template-rows: 2fr 1fr 132px;
+    grid-template-areas: "clock clock" "t1 t2" "player player"; }
+  #time { font-size: 28vw; }
+  .ctl { width: 68px; margin-left: 0; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="clock" class="box">
+    <div id="time">--:--</div>
+    <div id="date"></div>
+    <div id="fps">Fluidité : <b id="fpsv">mesure…</b></div>
+  </div>
+  <button id="t1" class="box tile"><span>Test bouton</span><strong id="v1">Éteint</strong></button>
+  <button id="t2" class="box tile"><span>Test réseau</span><strong id="v2">…</strong></button>
+  <div id="player" class="box">
+    <div id="cover"></div>
+    <div id="info"><div id="title"></div><div id="artist"></div></div>
+    <button class="ctl" id="prev" aria-label="Précédent"><svg viewBox="0 0 24 24"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg></button>
+    <button class="ctl" id="play" aria-label="Lecture ou pause"><svg viewBox="0 0 24 24"><path id="picon" d="M7 4v16l13-8z"/></svg></button>
+    <button class="ctl" id="next" aria-label="Suivant"><svg viewBox="0 0 24 24"><path d="M16 5h3v14h-3zM4 5v14l11-7z"/></svg></button>
+    <div id="bar"></div>
+  </div>
+</div>
+<script>
+(function () {
+  function $(id) { return document.getElementById(id); }
+  var JOURS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+  var MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+
+  function tick() {
+    var d = new Date();
+    $('time').textContent = two(d.getHours()) + ':' + two(d.getMinutes());
+    $('date').textContent = JOURS[d.getDay()] + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()];
+  }
+
+  // Faux lecteur : sera remplace par Spotify a l'etape 2
+  var TRACKS = [
+    { t: 'Morceau de test 1', a: 'Faux lecteur', c: ['#ff7a45', '#7a1f5c'], s: 30 },
+    { t: 'Morceau de test 2', a: 'Faux lecteur', c: ['#3fd0c9', '#1b3a8f'], s: 45 },
+    { t: 'Morceau de test 3', a: 'Faux lecteur', c: ['#ffd54a', '#c2362f'], s: 60 }
+  ];
+  var cur = 0, pos = 0, playing = false;
+  function progress() {
+    var v = 'scaleX(' + Math.min(pos / TRACKS[cur].s, 1) + ')';
+    $('bar').style.webkitTransform = v;
+    $('bar').style.transform = v;
+  }
+  function load(i) {
+    cur = (i + TRACKS.length) % TRACKS.length;
+    pos = 0;
+    var k = TRACKS[cur];
+    $('title').textContent = k.t;
+    $('artist').textContent = k.a;
+    $('cover').style.background = 'linear-gradient(135deg,' + k.c[0] + ',' + k.c[1] + ')';
+    progress();
+  }
+  $('play').onclick = function () {
+    playing = !playing;
+    $('picon').setAttribute('d', playing ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4v16l13-8z');
+  };
+  $('prev').onclick = function () { load(cur - 1); };
+  $('next').onclick = function () { load(cur + 1); };
+
+  $('t1').onclick = function () {
+    var on = this.classList.toggle('on');
+    $('v1').textContent = on ? 'Allumé' : 'Éteint';
+  };
+  function net() { $('v2').textContent = navigator.onLine ? 'Connecté' : 'Hors ligne'; }
+  $('t2').onclick = net;
+  window.addEventListener('online', net);
+  window.addEventListener('offline', net);
+
+  // Compteur d'images par seconde (60 = parfait) + avance de la barre
+  var frames = 0, t0 = 0, last = 0;
+  function frame(t) {
+    if (!t0) { t0 = last = t; }
+    frames++;
+    if (playing) {
+      pos += Math.min((t - last) / 1000, 1);
+      if (pos >= TRACKS[cur].s) { load(cur + 1); } else { progress(); }
+    }
+    last = t;
+    if (t - t0 >= 1000) {
+      $('fpsv').textContent = Math.round(frames * 1000 / (t - t0)) + ' images/s';
+      frames = 0; t0 = t;
+    }
+    requestAnimationFrame(frame);
+  }
+
+  document.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+  tick(); setInterval(tick, 1000);
+  load(0); net();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
