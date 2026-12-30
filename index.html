@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="a81fc42d0d">
+<meta name="version" content="3658b845c6">
 <title>Polo</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -680,13 +680,19 @@ html, body { height: 100%; overflow: hidden; background: #e4e7eb; }
 body { color: #14171a; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; -webkit-user-select: none; user-select: none; }
 button { font: inherit; color: inherit; background: none; border: 0; }
 .hide { display: none !important; }
-#app { position: fixed; top: 0; right: 0; bottom: 0; left: 0; display: grid;
-  grid-template-columns: 348px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 252px 96px; grid-template-areas: "car main" "player main" "dock dock"; }
-[data-view=music] #app { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) 96px; grid-template-areas: "player main" "dock dock"; }
-#car { grid-area: car; position: relative; background: #fff; min-width: 0; min-height: 0; overflow: hidden; }
+/* Positions absolues et non une grille : Safari iOS 12 donne une hauteur nulle a une ligne en 1fr dans un bloc fixe */
+#app { position: fixed; top: 0; right: 0; bottom: 0; left: 0; }
+#car, #player, #main, #dock { position: absolute; }
+#dock { left: 0; right: 0; bottom: 0; height: 96px; }
+#car { left: 0; top: 0; bottom: 348px; width: 348px; }
+#player { left: 0; bottom: 96px; width: 348px; height: 252px; }
+#main { left: 348px; right: 0; top: 0; bottom: 96px; }
+[data-view=music] #player { top: 0; width: 50%; height: auto; }
+[data-view=music] #main { left: 50%; }
+#car { background: #fff; min-width: 0; min-height: 0; overflow: hidden; }
 [data-view=music] #car { display: none; }
 #scene { position: absolute; left: 0; bottom: 0; width: 100%; height: 76%; display: block; }
-#player { grid-area: player; background: #fff; padding: 32px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-width: 0; min-height: 0; }
+#player { background: #fff; padding: 32px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-width: 0; min-height: 0; }
 #cover { width: 340px; height: 340px; border-radius: 16px; background: #e4e7eb center / cover no-repeat; flex: none; }
 #info { width: 100%; text-align: center; }
 /* Petit lecteur, vue Carte */
@@ -705,11 +711,11 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 .ctl svg { width: 44px; height: 44px; fill: currentColor; display: block; margin: 0 auto; }
 #play { background: #14171a; color: #fff; }
 .ctl:active, .pl:active, .app:active, .mb:active { opacity: .6; }
-#main { grid-area: main; position: relative; min-width: 0; min-height: 0; background: #f4f5f7; }
+#main { background: #f4f5f7; }
 .view { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
 #v-music, [data-view=music] #v-map { display: none; }
 [data-view=music] #v-music { display: flex; flex-direction: column; }
-#map { width: 100%; height: 100%; background: #e9e6df; z-index: 0; }
+#map { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: #e9e6df; z-index: 0; }
 #mbs { position: absolute; top: 16px; right: 16px; z-index: 1; background: #fff; border-radius: 18px; overflow: hidden; }
 .mb { display: block; width: 68px; height: 68px; }
 .mb svg { width: 32px; height: 32px; display: block; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
@@ -724,7 +730,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 .pl { display: flex; align-items: center; width: 100%; padding: 10px 12px; text-align: left; font-size: 24px; color: #14171a; }
 .pl i { width: 72px; height: 72px; border-radius: 10px; background: #dde1e6 center / cover no-repeat; margin-right: 20px; flex: none; }
 .pl b { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#dock { grid-area: dock; background: #e4e7eb; display: flex; align-items: center; padding: 0 28px; }
+#dock { background: #e4e7eb; display: flex; align-items: center; padding: 0 28px; }
 .side { flex: 1; min-width: 0; }
 #time { font-size: 34px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
 #date, #state span { font-size: 17px; color: #58626d; }
@@ -744,17 +750,20 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 #toast { position: fixed; left: 50%; bottom: 116px; z-index: 3; width: 620px; max-width: 92%; margin-left: -310px; background: #14171a; color: #fff; font-size: 22px; line-height: 1.35; padding: 20px 28px; border-radius: 20px; text-align: center; }
 .leaflet-control-attribution { font-size: 12px; }
 @media (orientation: portrait) {
-  #app { grid-template-columns: 300px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 290px 96px; grid-template-areas: "main main" "car player" "dock dock"; }
+  #main { left: 0; bottom: 386px; }
+  #car { top: auto; bottom: 96px; width: 300px; height: 290px; }
+  #player { left: 300px; right: 0; width: auto; height: 290px; }
   [data-view=map] #player { border-left: 1px solid #dde1e6; }
   #kmh { font-size: 72px; }
-  [data-view=music] #app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) 96px; grid-template-areas: "player" "main" "dock"; }
-  [data-view=music] #info, [data-view=music] #track { margin-top: 22px; } [data-view=music] #ctls { margin-top: 14px; }
+  [data-view=music] #player { left: 0; bottom: auto; width: 100%; height: 520px; }
+  [data-view=music] #main { left: 0; top: 520px; bottom: 96px; }
   #cover { width: 260px; height: 260px; }
   #toast { left: 4%; margin-left: 0; width: 92%; }
 }
 @media (max-width: 600px) {
-  #app { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 230px 96px; grid-template-areas: "main" "player" "dock"; }
   #car { display: none; }
+  #main { left: 0; bottom: 336px; }
+  [data-view=map] #player { left: 0; right: 0; width: auto; height: 240px; border-left: 0; }
   .app { width: 60px; height: 60px; margin: 0 6px; } .app.on::after { left: 18px; right: 18px; }
   #dock { padding: 0 16px; } #date, #state span { display: none; }
 }
