@@ -38,7 +38,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 #car { overflow: hidden; }
 [data-view=music] #car, [data-view=music] #left { display: none; }
 #car3d { position: absolute; left: 0; top: 96px; bottom: 118px; width: 100%; height: calc(100% - 214px); display: block; touch-action: none; }
-#sig { position: absolute; top: 16px; right: 16px; font-size: 16px; color: var(--soft); z-index: 1; }
+#sig { position: absolute; top: 0; right: 0; padding: 16px 16px 24px 24px; line-height: 20px; font-size: 16px; color: var(--soft); z-index: 1; }
 #sig i { display: inline-block; width: 10px; height: 10px; border-radius: 5px; background: #a9b2bb; margin-right: 7px; } #sig.ok i { background: #1f9d55; } #sig.mid i { background: #d98a00; }
 #sig b { font-weight: 500; }
 #name { position: absolute; left: 0; right: 0; bottom: 84px; text-align: center; font-size: 17px; line-height: 1.2; font-weight: 600; color: var(--soft); }
@@ -109,6 +109,8 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 #l-web .big { min-width: 340px; margin-bottom: 14px; } .big.alt { background: var(--line); color: var(--ink); }
 #l-ipad { display: flex; align-items: flex-start; justify-content: center; }
 .stepb { width: 380px; padding: 0 20px; } .stepb h2 { font-size: 24px; font-weight: 600; margin-top: 22px; } .stepb p { font-size: 19px; margin: 8px 0 0; }
+.two { display: flex; align-items: center; max-width: 800px; margin-bottom: 32px; } .two ol { text-align: left; font-size: 21px; line-height: 1.4; margin-left: 56px; } .two li { margin-bottom: 14px; }
+#qr2 { flex: none; background: #fff; padding: 16px; border-radius: 16px; } #qr2 img { display: block; width: 260px; height: 260px; image-rendering: pixelated; }
 #qr1 { display: inline-block; background: #fff; padding: 16px; border-radius: 16px; } #qr1 img { display: block; width: 208px; height: 208px; image-rendering: pixelated; }
 #shot { display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; height: 240px; border-radius: 16px; padding: 24px; }
 #cam { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; font-size: 100px; }
@@ -131,6 +133,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
   #toast { left: 4%; margin-left: 0; width: 92%; }
 }
 @media (max-width: 760px) {
+  .two { flex-direction: column; } .two ol { margin: 24px 0 0 24px; font-size: 18px; }
   #l-ipad { flex-direction: column; align-items: center; } .stepb { margin-bottom: 28px; } #shot { height: 120px; }
   .center { overflow-y: auto; } .center h1 { font-size: 30px; } .center p { font-size: 18px; margin: 12px 0 22px; }
   #l-web .big { min-width: 0; width: 100%; }
@@ -162,7 +165,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
   <div id="left"></div>
   <div id="brand">Marco</div>
   <div id="car">
-    <div id="sig"><i></i><b id="sigt">Pas de signal</b></div>
+    <button id="sig"><i></i><b id="sigt">Pas de signal</b></button>
     <div id="speed"><div id="kmh">–</div><span id="unit">km/h</span></div>
     <canvas id="car3d" aria-label="Voiture en 3D, glisse le doigt pour en faire le tour"></canvas>
     <div id="name">Polo</div>
@@ -224,6 +227,16 @@ button { font: inherit; color: inherit; background: none; border: 0; }
   <p>Sur l'iPad, touche « Photographier le code ». S'il n'a pas encore l'icône Marco, vise plutôt avec son appareil photo. Ne partage pas ce code : il donne accès à ta lecture Spotify.</p>
   <div id="qrbox"></div>
   <button class="small" id="qrend">Terminé</button>
+</div>
+
+<div id="link2" class="over center hide">
+  <h1>GPS de l'iPhone</h1>
+  <p id="l2s"></p>
+  <div class="two">
+    <div id="qr2"></div>
+    <ol><li>Sur l'iPhone, installe <b>Traccar Client</b> depuis l'App Store.</li><li>Vise ce code avec l'appareil photo, ouvre-le dans Traccar et valide.</li><li>Active « Suivi continu » et autorise la position <b>toujours</b>, avec la position exacte.</li></ol>
+  </div>
+  <button class="big" id="l2x">Fermer</button>
 </div>
 
 <div id="inst" class="over center hide">
@@ -497,12 +510,57 @@ button { font: inherit; color: inherit; background: none; border: 0; }
     map.on('dragstart', function () { follow = false; $('center').classList.remove('on'); });
     locate();
   }
+  // --- GPS de l'iPhone : Traccar Client envoie sa position chaque seconde au relais (dossier relais/), qui la pousse ici.
+  // Des qu'il se tait, on revient a la position estimee par l'iPad
+  var RELAY = '@@RELAY@@', phoneAt = 0, phoneT = 0, ws = null, wsAt = 0, wsWait = 1000, wsT = null;
+  function phone() { return Date.now() - phoneAt < 6000; }
+  function relayKey(make) {
+    var k = get('relay'), a, i;
+    if (!k && make) { a = crypto.getRandomValues(new Uint8Array(16)); k = ''; for (i = 0; i < 16; i++) { k += (a[i] < 16 ? '0' : '') + a[i].toString(16); } set('relay', k); }
+    return k;
+  }
+  function relay() {
+    var k = relayKey(false); clearTimeout(wsT); if (!RELAY || !k || demo || document.hidden) { return; }
+    if (ws) { ws.onclose = ws.onmessage = null; try { ws.close(); } catch (e) {} }
+    var s = ws = new WebSocket('wss://' + RELAY + '/', ['marco', k]); wsAt = Date.now();
+    function again() { if (ws === s) { ws = null; clearTimeout(wsT); wsT = setTimeout(relay, wsWait); wsWait = Math.min(wsWait * 2, 15000); } }
+    s.onopen = function () { wsAt = Date.now(); wsWait = 1000; };
+    s.onclose = again;
+    s.onmessage = function (e) {
+      wsAt = Date.now(); if (e.data === 'pong') { return; }
+      var p; try { p = JSON.parse(e.data); } catch (x) { return; }
+      if (phone() && p.t <= phoneT) { return; } // arrivee en retard
+      if (!phone()) { track = []; seen = 0; from = null; }
+      phoneAt = Date.now(); phoneT = p.t;
+      if (map) { moved({ timestamp: p.t * 1000, coords: { latitude: p.lat, longitude: p.lon, accuracy: p.acc, altitude: p.alt, speed: p.v, heading: p.cap } }, true); }
+    };
+  }
+  setInterval(function () { // liaison muette : on la refait
+    if (demo || document.hidden || !relayKey(false)) { return; }
+    if (ws && Date.now() - wsAt > 25000) { ws.onclose = null; relay(); return; }
+    if (ws && ws.readyState === 1 && Date.now() - wsAt > 9000) { ws.send('ping'); }
+  }, 5000);
+  window.addEventListener('online', function () { wsWait = 1000; relay(); });
+  function gpsState() { $('l2s').textContent = phone() ? "C'est bon, l'iPhone envoie sa position." : ws && ws.readyState === 1 ? "En attente de l'iPhone. À faire une seule fois." : 'Connexion au relais…'; }
+  setInterval(gpsState, 1000);
+  $('sig').onclick = function () {
+    if (!RELAY || demo) { return; }
+    var k = relayKey(true); if (!ws) { relay(); }
+    if (!$('qr2').firstChild) {
+      $('qr2').appendChild(qrImage('org.traccar.client://config?url=' + encodeURIComponent('https://' + RELAY + '/') + '&id=' + k +
+        '&accuracy=highest&interval=1&distance=3&angle=0&heartbeat=0&buffer=false&stop_detection=false', 'L'));
+    }
+    gpsState(); show('link2', true);
+  };
+  $('l2x').onclick = function () { show('link2', false); };
+
   function locate() {
     if (demo) { return; }
     if (!navigator.geolocation) { pill('Localisation indisponible'); return; }
     if (watch !== null) { navigator.geolocation.clearWatch(watch); }
     if (!spot) { pill('Recherche de la position…'); }
-    watch = navigator.geolocation.watchPosition(moved, function (e) {
+    watch = navigator.geolocation.watchPosition(function (p) { if (!phone()) { if (phoneAt) { phoneAt = 0; track = []; seen = 0; from = null; } moved(p); } }, function (e) {
+      if (phone()) { return; }
       $('kmh').textContent = $('s-alt').textContent = '–'; from = null; signal('', 'Pas de signal');
       pill(e.code === 1 ? 'Localisation refusée. Autorise-la dans Réglages, Confidentialité' : 'Position introuvable');
     }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
@@ -611,7 +669,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
   setInterval(stale, 3000);
   function glide(sec) { if (me && me._icon) { me._icon.style.transition = sec ? 'transform ' + sec + 's linear' : ''; } }
 
-  function moved(p) {
+  function moved(p, far) {
     var c = p.coords, ll = [c.latitude, c.longitude], first = !spot, now = Date.now(), good = c.accuracy <= 200, sharp = c.accuracy <= 60;
     if (seen) { gap = Math.max(.8, Math.min(5, (now - seen) / 1000)); } seen = now;
     var est = good ? estimate(ll, (p.timestamp || now) / 1000) : null, real = sharp && typeof c.speed === 'number' && c.speed >= 0;
@@ -632,7 +690,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
     pill(good ? '' : 'Position approximative, à ' + (c.accuracy < 1000 ? Math.round(c.accuracy) + ' m' : Math.round(c.accuracy / 1000) + ' km') + ' près');
     $('kmh').textContent = sp !== null ? Math.round(sp * 3.6) : '–';
     $('unit').textContent = sp !== null && !real ? 'km/h environ' : 'km/h';
-    signal(sharp ? 'ok' : 'mid', real ? 'GPS' : '± ' + (c.accuracy < 1000 ? Math.round(c.accuracy) + ' m' : Math.round(c.accuracy / 1000) + ' km'));
+    signal(sharp ? 'ok' : 'mid', real ? (far ? 'iPhone' : 'GPS') : '± ' + (c.accuracy < 1000 ? Math.round(c.accuracy) + ' m' : Math.round(c.accuracy / 1000) + ' km'));
     $('s-alt').textContent = good && typeof c.altitude === 'number' ? Math.round(c.altitude) : '–';
     if (sp !== null) { travel(ll, sp); } else { from = null; }
     if (car && (sp === null || sp > 4 || sp < .8)) { car.driving(sp !== null && sp > 4); }
@@ -664,7 +722,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
   document.addEventListener('touchmove', function (e) {
     if (!$('plist').contains(e.target)) { e.preventDefault(); }
   }, { passive: false });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) { clock(); poll(0); theme(); sky(); weather(); if (map) { locate(); } } });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { clock(); poll(0); theme(); sky(); weather(); relay(); if (map) { locate(); } } });
 
   // --- Appairage : l'ordinateur se connecte, l'iPad recoit l'acces par QR code
   // (la page de connexion Spotify ne marche plus dans Safari iOS 12)
@@ -717,7 +775,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
       item: { uri: 'demo' + dt.i, name: t[0], duration_ms: t[2] * 1000, artists: [{ name: t[1] }] } });
   }
   function startDemo() {
-    demo = true; show('login', false); show('demo', true); trip = { m: 0, s: 0, t: 0 }; from = null; spot = null; follow = true;
+    demo = true; if (ws) { ws.onclose = null; ws.close(); ws = null; } show('login', false); show('demo', true); trip = { m: 0, s: 0, t: 0 }; from = null; spot = null; follow = true;
     if (watch !== null) { navigator.geolocation.clearWatch(watch); watch = null; }
     var a = 0, v = 0, n = 0, R = 420;
     function go() {
@@ -762,7 +820,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
       if (m && m[1] !== mine && get('rv') !== m[1] && !demo) { set('rv', m[1]); location.reload(); }
     }).catch(function () { checked = false; });
   }
-  version();
+  version(); relay();
   if (navigator.serviceWorker) { navigator.serviceWorker.register('sw.js').catch(function () {}); }
   window.addEventListener('hashchange', function () { location.reload(); });
 })();
