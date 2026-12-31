@@ -284,7 +284,6 @@ body.fuel #fuel { display: flex; } body.fuel #car, body.fuel #player { display: 
 @@QR_JS@@</script>
 <!-- Modele 3D : "2021 Volkswagen Polo Comfortline Plus" par Ddiaz Design, https://sketchfab.com/3d-models/2021-volkswagen-polo-comfortline-plus-72ed92061c4c4b3fb4fa8244913a80f9
      Licence CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/ - modifie : repeint en noir, interieur retire, allege. Meme licence. -->
-<script>var POLO_MODEL = @@MODEL_JSON@@;</script>
 <script>
 @@CAR_JS@@</script>
 <script>/* jsQR 1.4.0, licence Apache-2.0 */
@@ -671,7 +670,18 @@ body.fuel #fuel { display: flex; } body.fuel #car, body.fuel #player { display: 
   }
   function signal(c, m) { $('sig').className = c; $('sigt').textContent = m; }
   var car = null;
-  setTimeout(function () { try { car = new Car3D($('car3d'), POLO_MODEL); car.night(night); } catch (e) {} }, 60);
+  // Le modele 3D pese 4 fois plus que tout le reste : a part, telecharge une seule fois et garde tant qu'il ne change pas
+  var MODEL = '@@MODEL@@';
+  function build3d(x) { try { car = new Car3D($('car3d'), JSON.parse(x)); car.night(night); } catch (e) {} }
+  function model() {
+    var kept = null; try { kept = localStorage.getItem('polo_modele'); } catch (e) {}
+    if (kept && kept.indexOf(MODEL + ' ') === 0) { build3d(kept.slice(MODEL.length + 1)); return; }
+    pull(MODEL, 120000).then(function (x) {
+      JSON.parse(x); try { localStorage.setItem('polo_modele', MODEL + ' ' + x); } catch (e) {}
+      build3d(x);
+    }).catch(function () { setTimeout(model, 15000); });
+  }
+  setTimeout(model, 60);
   stats();
 
   // --- Vitesse estimee : l'iPad wifi donne une position toutes les 3 ou 4 s mais pas de vitesse.
