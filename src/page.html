@@ -422,7 +422,7 @@ body.fuel #fuel { display: flex; } body.fuel #car { display: none; }
   var pollT;
   function poll(ms) { clearTimeout(pollT); pollT = setTimeout(tick, ms); }
   // --- Reseau : la barre du bas previent quand le partage de connexion est coupe, et tout repart des qu'il revient
-  var offline = false, fails = 0, ticks = 0, checked = false;
+  var offline = false, fails = 0, ticks = 0, checked = false, seen = 0;
   function link(ok) {
     fails = ok ? 0 : fails + 1; var off = !ok && (fails > 1 || !navigator.onLine);
     if (ok && !checked) { version(); }
@@ -848,7 +848,7 @@ body.fuel #fuel { display: flex; } body.fuel #car { display: none; }
   document.addEventListener('touchmove', function (e) {
     if (!$('plist').contains(e.target) && !$('fl').contains(e.target) && !$('fk').contains(e.target)) { e.preventDefault(); }
   }, { passive: false });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) { clock(); poll(0); theme(); sky(); weather(); relay(); if (map) { locate(); } } });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { clock(); poll(0); theme(); sky(); weather(); relay(); version(); if (map) { locate(); } } });
 
   // --- Appairage : l'ordinateur se connecte, l'iPad recoit l'acces par QR code
   // (la page de connexion Spotify ne marche plus dans Safari iOS 12)
@@ -937,15 +937,20 @@ body.fuel #fuel { display: flex; } body.fuel #car { display: none; }
     history.replaceState(null, '', location.pathname);
     askLogin("Touche « Connecter l'iPad », puis connecte-toi à Spotify.", true); show('go', false); show('try', false);
   } else if (get('refresh')) { poll(0); } else { askLogin(); }
-  // Nouvelle version en ligne : on recharge une fois. sw.js garde l'appli pour l'ouvrir sans reseau
+  // Nouvelle version en ligne : cherchee a l'ouverture, a chaque retour dans l'appli et toutes les 10 min.
+  // La page la range elle-meme dans le cache avant de recharger ; nouvel essai au bout de 2 min si l'ancienne revient
   function version() {
-    if (checked) { return; } checked = true;
+    if (demo || document.hidden || Date.now() - seen < 20000) { return; } checked = true; seen = Date.now();
     var mine = document.querySelector('meta[name=version]').content;
-    fetch(location.pathname, { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (x) {
-      var m = /<meta name="version" content="([^"]+)"/.exec(x);
-      if (m && m[1] !== mine && get('rv') !== m[1] && !demo) { set('rv', m[1]); location.reload(); }
-    }).catch(function () { checked = false; });
+    fetch(location.pathname + '?v=' + seen, { cache: 'no-store' }).then(function (r) { if (!r.ok) { throw new Error('version'); } return r.text(); }).then(function (x) {
+      var m = /<meta name="version" content="([^"]+)"/.exec(x), last = (get('rv') || '').split(' ');
+      if (!m || m[1] === mine || demo || (last[0] === m[1] && Date.now() - (last[1] || 0) < 120000)) { return; }
+      set('rv', m[1] + ' ' + Date.now()); var go = function () { location.reload(); };
+      if (!window.caches) { go(); return; }
+      caches.open('marco-appli').then(function (c) { return c.put(location.origin + location.pathname, new Response(x, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })); }).then(go, go);
+    }).catch(function () { checked = false; seen = 0; });
   }
+  setInterval(version, 600000);
   version(); relay();
   if (navigator.serviceWorker) { navigator.serviceWorker.register('sw.js').catch(function () {}); }
   window.addEventListener('hashchange', function () { location.reload(); });
