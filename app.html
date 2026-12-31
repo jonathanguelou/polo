@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="4c584f71ea">
+<meta name="version" content="8d7759318e">
 <title>Marco</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
@@ -1703,17 +1703,20 @@ function Car3D(canvas, model) {
     history.replaceState(null, '', location.pathname);
     askLogin("Touche « Connecter l'iPad », puis connecte-toi à Spotify.", true); show('go', false); show('try', false);
   } else if (get('refresh')) { poll(0); } else { askLogin(); }
-  // Nouvelle version en ligne : cherchee a l'ouverture, a chaque retour dans l'appli et toutes les 10 min. Recharger suffit, le lanceur fait le reste
+  // Nouvelle version en ligne : cherchee a l'ouverture, a chaque retour dans l'appli et chaque minute, jamais en roulant. Recharger suffit, le lanceur fait le reste
   function version() {
-    if (demo || document.hidden || Date.now() - seen < 20000) { return; } checked = true; seen = Date.now();
+    if (demo || document.hidden || Date.now() - seen < 20000 || parseInt($('kmh').textContent, 10) > 3) { return; } checked = true; seen = Date.now();
     var mine = document.querySelector('meta[name=version]').content;
     timed(fetch('version.txt?v=' + seen)).then(function (r) { if (!r.ok) { throw new Error('version'); } return r.text(); }).then(function (t) {
       t = t.trim(); var last = (get('rv') || '').split(' ');
       if (!/^[0-9a-f]{10}$/.test(t) || t === mine || demo || (last[0] === t && Date.now() - (last[1] || 0) < 120000)) { return; }
-      set('rv', t + ' ' + Date.now()); location.reload();
+      set('rv', t + ' ' + Date.now()); toast('Nouvelle version de Marco, je recharge.'); setTimeout(function () { location.reload(); }, 1500);
     }).catch(function () { checked = false; seen = 0; });
   }
-  setInterval(version, 600000);
+  setInterval(version, 60000);
+  // iOS 12 oublie parfois visibilitychange dans une appli de l'ecran d'accueil
+  window.addEventListener('pageshow', version); window.addEventListener('focus', version);
+  (function () { var v = document.querySelector('meta[name=version]').content, old = get('vu'); set('vu', v); if (old && old !== v) { toast('Marco est à jour.'); } })();
   version(); relay();
   if (navigator.serviceWorker) { navigator.serviceWorker.register('sw.js').catch(function () {}); }
   window.addEventListener('hashchange', function () { location.reload(); });
