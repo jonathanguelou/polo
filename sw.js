@@ -1,4 +1,4 @@
-/* Marco sans reseau : garde l'appli et les tuiles de carte deja vues. Ecrit pour Safari iOS 12. */
+/* Marco sans reseau : garde le lanceur (index.html) et les tuiles de carte deja vues ; app.html et version.txt ne passent pas ici. Ecrit pour Safari iOS 12. */
 var APP = 'marco-appli', TILES = 'marco-carte', MAX = 600, HOME = new URL('./', self.location.href).href, puts = 0;
 
 self.addEventListener('install', function (e) {

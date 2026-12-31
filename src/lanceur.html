@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="version" content="lanceur-1">
+<title>Marco</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Marco">
+<meta name="referrer" content="strict-origin">
+<style>html, body { height: 100%; margin: 0; background: #0d0f11; } p { position: fixed; top: 45%; left: 10%; right: 10%; margin: 0; text-align: center; font: 22px -apple-system, "Helvetica Neue", Arial, sans-serif; color: #dfe3e7; }</style>
+</head>
+<body>
+<p id="m"></p>
+<script>
+/* Lanceur : iOS 12 garde pour toujours la page d'une icone de l'ecran d'accueil. Ce fichier ne doit donc presque jamais changer ;
+   la vraie appli est dans app.html, son numero dans version.txt. La derniere version recue est gardee pour ouvrir sans reseau. */
+(function () {
+  function get(k) { try { return localStorage.getItem('polo_' + k); } catch (e) { return null; } }
+  function load(u, ms, ok, ko) {
+    var x = new XMLHttpRequest(), done = false; function end(f, a) { if (!done) { done = true; f(a); } }
+    x.open('GET', u + '?v=' + Date.now()); x.timeout = ms;
+    x.onload = function () { if (x.status === 200) { end(ok, x.responseText); } else { end(ko); } };
+    x.onerror = x.ontimeout = x.onabort = function () { end(ko); }; x.send();
+  }
+  function number(t) { var m = /<meta name="version" content="([0-9a-f]+)"/.exec(t || ''); return m && /<\/html>\s*$/.test(t) ? m[1] : null; }
+  function run(t) { document.open(); document.write(t); document.close(); }
+  var mine = get('appli'), have = number(mine);
+  function whole() {
+    load('app.html', have ? 12000 : 60000, function (t) {
+      if (!number(t)) { fail(); return; }
+      try { localStorage.setItem('polo_appli', t); } catch (e) { try { localStorage.removeItem('polo_appli'); } catch (f) {} }
+      run(t);
+    }, fail);
+  }
+  function fail() {
+    if (have) { run(mine); return; }
+    document.getElementById('m').textContent = "Pas de réseau. Marco s'ouvrira dès que la connexion revient."; setTimeout(whole, 4000);
+  }
+  if (have) { load('version.txt', 3000, function (t) { t = t.trim(); if (/^[0-9a-f]{10}$/.test(t) && t !== have) { whole(); } else { run(mine); } }, fail); } else { whole(); }
+})();
+</script>
+</body>
+</html>
