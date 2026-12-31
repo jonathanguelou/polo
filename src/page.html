@@ -99,7 +99,8 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 #dock { background: var(--dock); display: flex; align-items: center; padding: 0 28px; }
 .side { flex: 1; min-width: 0; }
 #time { font-size: 34px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
-#date, #state span { font-size: 17px; color: var(--soft); }
+#date, #state span { font-size: 17px; color: var(--soft); white-space: nowrap; }
+#state span { display: block; overflow: hidden; text-overflow: ellipsis; }
 #state { text-align: right; }
 #state.off span, #state.off strong { color: var(--warn); }
 #dev { display: block; font-size: 22px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -216,17 +217,17 @@ body.fuel #where, body.fuel #turn, body.fuel #trip, body.fuel #preview, body.reg
 #vplay { background: #000; } #vbar { display: flex; align-items: center; height: 60px; flex: none; background: var(--dock); padding-right: 16px; } #vback { width: 68px; height: 60px; flex: none; } #vback svg { width: 36px; height: 36px; display: block; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 #vt { flex: 1; min-width: 0; font-size: 21px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #vgo { flex: none; margin-left: 14px; padding: 11px 18px; border-radius: 22px; background: var(--card); color: var(--ink); text-decoration: none; font-size: 17px; font-weight: 500; }
 #vbox { position: relative; flex: 1; min-height: 0; } #vbox iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
-@media (orientation: portrait) { #state { display: none; } #state.off { display: block; } #dr { justify-content: flex-end; } }
+@media (orientation: portrait) { #state { display: none; } #dock .app { width: 64px; height: 64px; margin: 0 6px; } .app.on::after { left: 20px; right: 20px; } #time { font-size: 30px; } #wx { margin-left: 14px; } }
 @media (max-width: 600px) { #vh h2 { display: none; } #vh, #vform { padding-left: 14px; padding-right: 14px; } #vok { padding: 0 18px; font-size: 18px; } .vr i { width: 112px; height: 63px; margin-right: 14px; } .vr b { font-size: 18px; } }
 #lt.mark { font: 500 64px/1.1 Marque, sans-serif; letter-spacing: -.02em; }
 #car3d { background: radial-gradient(ellipse 50% 46% at 50% 56%, var(--stage), transparent); }
 .night #a-map { background: #187a43; } .night #a-music { background: #a92539; } .night #a-fuel { background: #6535ad; } .night #a-set { background: #47515b; } .night #a-video { background: #09616e; } .night #cover, .night .pl i { opacity: .88; }
-#dl, #dr { display: flex; align-items: center; } #dl .side0 { flex: none; }
-#wx { display: flex; align-items: center; margin-left: 22px; min-width: 0; } #wx svg { width: 40px; height: 40px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-#wx div { margin-left: 10px; min-width: 0; } #deg { display: block; font-size: 25px; font-weight: 600; line-height: 1.15; } #rain { display: block; font-size: 16px; line-height: 1.15; color: var(--soft); } #rain.wet { color: var(--blue); font-weight: 600; }
+#dl, #dr { display: flex; align-items: center; } #dl .side0 { flex: none; } #dl { min-width: -webkit-min-content; min-width: min-content; } #dr { justify-content: flex-end; padding-left: 14px; } #dl { padding-right: 14px; } #dock .app { margin: 0 7px; }
+#wx { display: flex; align-items: center; margin-left: 20px; flex: none; } #wx svg { width: 36px; height: 36px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+#wx div { margin-left: 7px; } #deg { display: block; font-size: 25px; font-weight: 600; line-height: 1.15; } #wx.wet svg { color: var(--blue); }
 #state { flex: 1; min-width: 0; } #theme { width: 60px; height: 60px; border-radius: 30px; flex: none; margin-left: 16px; } #theme:active { opacity: .6; } #theme svg { width: 30px; height: 30px; display: block; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (orientation: portrait) { #fuel { top: auto; bottom: 96px; width: 100%; height: 290px; padding-top: 10px; } #fs { margin-top: 8px; } body.fuel #brand { display: none; } [data-view=map] #brand { top: auto; bottom: 348px; } #date { display: none; } #dock { padding: 0 20px; } }
-@media (max-width: 600px) { .app { width: 46px; height: 46px; margin: 0 3px; border-radius: 13px; } .app svg { width: 28px; height: 28px; } .app.on::after { left: 13px; right: 13px; } body.fuel #left { display: none !important; } body.fuel #main { bottom: 406px; } #fuel { width: 100%; height: 310px; } [data-view=map] #brand { display: none; } #dock { padding: 0 12px; } #wx, #state { display: none !important; } #state.off { display: block !important; } #state.off span { display: none; } #state.off strong { font-size: 14px; white-space: normal; } #dr { justify-content: flex-end; } #dl { flex: 2; } #wx { margin-left: 8px; } #wx div { margin-left: 4px; } #deg { font-size: 18px; } .app { margin: 0 3px; } #wx svg { width: 28px; height: 28px; } #time { font-size: 26px; } #theme { margin-left: 0; width: 48px; } }
+@media (max-width: 600px) { #dock .app { width: 40px; height: 40px; margin: 0 2px; border-radius: 12px; } .app svg { width: 25px; height: 25px; } .app.on::after { left: 11px; right: 11px; } #dl { padding-right: 6px; } #dr { padding-left: 2px; min-width: 50px; } body.fuel #left { display: none !important; } body.fuel #main { bottom: 406px; } #fuel { width: 100%; height: 310px; } [data-view=map] #brand { display: none; } #dock { padding: 0 12px; } #wx, #state { display: none !important; } #state.off { display: block !important; } #state.off span { display: none; } #state.off strong { font-size: 14px; white-space: normal; } #dr { justify-content: flex-end; } #dl { flex: 1; } #wx { margin-left: 8px; } #wx div { margin-left: 4px; } #deg { font-size: 18px; }  #wx svg { width: 28px; height: 28px; } #time { font-size: 26px; } #theme { margin-left: 0; width: 48px; } }
 </style>
 </head>
 <body data-view="map">
@@ -286,7 +287,7 @@ body.fuel #where, body.fuel #turn, body.fuel #trip, body.fuel #preview, body.reg
       <div class="row"><span id="upd">Mise à jour</span><button id="check">Vérifier</button></div></div>
   </div>
   <div id="dock">
-    <div class="side" id="dl"><div class="side0"><div id="time">--:--</div><div id="date"></div></div><div id="wx" class="hide"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="wxi" d=""/></svg><div><b id="deg"></b><span id="rain"></span></div></div></div>
+    <div class="side" id="dl"><div class="side0"><div id="time">--:--</div><div id="date"></div></div><div id="wx" class="hide"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="wxi" d=""/></svg><div><b id="deg"></b></div></div></div>
     <button class="app" id="a-map" aria-label="Carte"><svg viewBox="0 0 24 24"><path d="M21 3L3 10.6v1.6l7.2 1.6L11.800 21h1.600z"/></svg></button>
     <button class="app" id="a-fuel" aria-label="Carburant"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4 5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v7h1a2 2 0 0 1 2 2v3.500a1 1 0 0 0 2 0V10l-2.700-2.700 1.300-1.300L20.700 9c.2.2.3.500.3.800v7.700a2.900 2.900 0 0 1-5.800 0V14H14v7H4zm2 0v5h6V5z"/></svg></button>
     <button class="app" id="a-music" aria-label="Musique"><svg viewBox="0 0 24 24"><path d="M9 4v10.600A3.500 3.500 0 1 0 11 17.700V8h7V4z"/></svg></button>
@@ -365,7 +366,7 @@ body.fuel #where, body.fuel #turn, body.fuel #trip, body.fuel #preview, body.reg
 
   // --- Horloge
   var J = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
-  var M = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  var M = ['janv.', 'févr.', 'mars', 'avril', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
   function two(n) { return (n < 10 ? '0' : '') + n; }
   function clock() {
     var d = new Date();
@@ -494,7 +495,7 @@ body.fuel #where, body.fuel #turn, body.fuel #trip, body.fuel #preview, body.reg
     if (off === offline || (!ok && !off)) { return; }
     offline = off; $('state').className = off ? 'off' : '';
     $('from').textContent = off ? 'Pas de réseau' : 'Le son sort de';
-    if (off) { $('dev').textContent = "Partage de l'iPhone ?"; } else { back(); }
+    if (off) { $('dev').textContent = 'Vérifie le Wi-Fi'; } else { back(); }
   }
   function back() { wxTry = 0; weather(); if (tiles) { tiles.redraw(); } if (!loaded && view === 'music') { playlists(); } }
   window.addEventListener('online', function () { if (!demo) { poll(0); } });
@@ -746,7 +747,7 @@ body.fuel #where, body.fuel #turn, body.fuel #trip, body.fuel #preview, body.reg
       k > 44 ? 'M4 8h16M6 12h12M4 16h16' : k > 2 ? CLOUD : k === 2 ? CLOUD : wx.day ? SUN : MOON);
     if (!s.length) { t = ''; } else if (on < 0) { t = "Pas de pluie dans l'heure"; } else if (on > 0) { t = w + ' vers ' + hm(s[on][0] - 900); }
     else { t = off > 0 ? w + " jusqu'à " + hm(s[off][0] - 900) : w + " pendant 1\u00a0h"; }
-    $('rain').textContent = t; $('rain').className = on >= 0 ? 'wet' : '';
+    $('wx').setAttribute('aria-label', 'Météo, ' + $('deg').textContent + (t ? ', ' + t : '')); $('wx').classList[on >= 0 ? 'add' : 'remove']('wet'); // barre du bas : seulement l'icone et les degres
   }
   function weather() {
     if (demo || document.hidden) { return; }
