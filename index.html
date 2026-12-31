@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="7050b975af">
+<meta name="version" content="937ecf94ad">
 <title>Marco</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
@@ -1279,7 +1279,10 @@ function Car3D(canvas, model) {
   // --- GPS de l'iPhone : Traccar Client envoie sa position chaque seconde au relais (dossier relais/), qui la pousse ici.
   // Des qu'il se tait, on revient a la position estimee par l'iPad
   var RELAY = 'marco-relais.jonathan-guelou.workers.dev', phoneAt = 0, phoneT = 0, ws = null, wsAt = 0, wsWait = 1000, wsT = null;
-  function phone() { return Date.now() - phoneAt < 6000; }
+  // a l'arret, l'iPhone n'envoie plus que toutes les 15 s : on patiente davantage qu'en roulant
+  var phoneV = 0;
+  function phoneWait() { return phoneV > 1 ? 6000 : 25000; }
+  function phone() { return Date.now() - phoneAt < phoneWait(); }
   function relayKey(make) {
     var k = get('relay'), a, i;
     if (!k && make) { a = crypto.getRandomValues(new Uint8Array(16)); k = ''; for (i = 0; i < 16; i++) { k += (a[i] < 16 ? '0' : '') + a[i].toString(16); } set('relay', k); }
@@ -1297,7 +1300,7 @@ function Car3D(canvas, model) {
       var p; try { p = JSON.parse(e.data); } catch (x) { return; }
       if (phone() && p.t <= phoneT) { return; } // arrivee en retard
       if (!phone()) { track = []; seen = 0; from = null; }
-      phoneAt = Date.now(); phoneT = p.t;
+      phoneAt = Date.now(); phoneT = p.t; phoneV = p.v || 0;
       if (map) { moved({ timestamp: p.t * 1000, coords: { latitude: p.lat, longitude: p.lon, accuracy: p.acc, altitude: p.alt, speed: p.v, heading: p.cap } }, true); }
     };
   }
@@ -1430,7 +1433,7 @@ function Car3D(canvas, model) {
     q.v = { s: v < 2 ? 0 : v, h: (Math.atan2(vx, vy) * 180 / Math.PI + 360) % 360 }; return q.v;
   }
   function stale() { // plus rien recu : on n'affiche pas une vieille vitesse
-    if (seen && Date.now() - seen > 15000) { seen = 0; track = []; from = null; $('kmh').textContent = '–'; signal('mid', 'En attente'); }
+    if (seen && Date.now() - seen > (phone() ? 26000 : 15000)) { seen = 0; track = []; from = null; $('kmh').textContent = '–'; signal('mid', 'En attente'); }
   }
   setInterval(stale, 3000);
   function glide(sec) { if (me && me._icon) { me._icon.style.transition = sec ? 'transform ' + sec + 's linear' : ''; } }
@@ -1456,7 +1459,7 @@ function Car3D(canvas, model) {
     pill(good ? '' : 'Position approximative, à ' + (c.accuracy < 1000 ? Math.round(c.accuracy) + ' m' : Math.round(c.accuracy / 1000) + ' km') + ' près');
     $('kmh').textContent = sp !== null ? Math.round(sp * 3.6) : '–';
     $('unit').textContent = sp !== null && !real ? 'km/h environ' : 'km/h';
-    signal(sharp ? 'ok' : 'mid', real ? (far ? 'iPhone' : 'GPS') : '± ' + (c.accuracy < 1000 ? Math.round(c.accuracy) + ' m' : Math.round(c.accuracy / 1000) + ' km'));
+    signal(sharp ? 'ok' : 'mid', far && sharp ? 'iPhone' : real ? 'GPS' : '± ' + (c.accuracy < 1000 ? Math.round(c.accuracy) + ' m' : Math.round(c.accuracy / 1000) + ' km'));
     $('s-alt').textContent = good && typeof c.altitude === 'number' ? Math.round(c.altitude) : '–';
     if (sp !== null) { travel(ll, sp); } else { from = null; }
     if (car && (sp === null || sp > 4 || sp < .8)) { car.driving(sp !== null && sp > 4); }
