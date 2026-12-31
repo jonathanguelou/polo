@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="1e39eb34b2">
+<meta name="version" content="c79c253bdf">
 <title>Marco</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
@@ -760,7 +760,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 #dev { display: block; font-size: 22px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .app { width: 72px; height: 72px; border-radius: 18px; margin: 0 10px; color: #fff; flex: none; position: relative; }
 .app svg { width: 38px; height: 38px; display: block; margin: 0 auto; fill: currentColor; }
-#a-map { background: #1f9d55; } #a-music { background: #d6304a; } #a-fuel { background: #b86a00; } #a-set { background: #5b6672; }
+#a-map { background: #1f9d55; } #a-music { background: #d6304a; } #a-fuel { background: #7a3fd1; } #a-set { background: #5b6672; }
 .app.on::after { content: ""; position: absolute; left: 24px; right: 24px; bottom: -8px; height: 4px; border-radius: 2px; background: var(--ink); }
 .center { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 2; background: var(--main); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px; text-align: center; }
 .center h1 { font-size: 40px; font-weight: 600; }
@@ -834,7 +834,7 @@ body.fuel #fuel { display: flex; } body.fuel #car, body.fuel #player { display: 
 .fp.best { background: var(--good); border-color: var(--good); color: var(--inv); } .fp.on { background: var(--ink); border-color: var(--ink); color: var(--inv); font-size: 22px; }
 #lt.mark { font: 500 64px/1.1 Marque, sans-serif; letter-spacing: -.02em; }
 #car3d { background: radial-gradient(ellipse 50% 46% at 50% 56%, var(--stage), transparent); }
-.night #a-map { background: #187a43; } .night #a-music { background: #a92539; } .night #a-fuel { background: #925400; } .night #a-set { background: #47515b; } .night #cover, .night .pl i { opacity: .88; }
+.night #a-map { background: #187a43; } .night #a-music { background: #a92539; } .night #a-fuel { background: #6535ad; } .night #a-set { background: #47515b; } .night #cover, .night .pl i { opacity: .88; }
 #dl, #dr { display: flex; align-items: center; } #dl .side0 { flex: none; }
 #wx { display: flex; align-items: center; margin-left: 22px; min-width: 0; } #wx svg { width: 40px; height: 40px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 #wx div { margin-left: 10px; min-width: 0; } #deg { display: block; font-size: 25px; font-weight: 600; line-height: 1.15; } #rain { display: block; font-size: 16px; line-height: 1.15; color: var(--soft); } #rain.wet { color: var(--blue); font-weight: 600; }
@@ -887,7 +887,7 @@ body.fuel #fuel { display: flex; } body.fuel #car, body.fuel #player { display: 
       </div>
     </div>
     <div class="view" id="v-music"><div id="mhead"><h2>Mes playlists</h2><button id="link">Connecter un iPad</button></div><div id="plist"></div></div>
-    <div class="view" id="v-set"><h2>Réglages</h2><div class="row"><span>Version de Marco</span><strong id="ver">1.31</strong></div>
+    <div class="view" id="v-set"><h2>Réglages</h2><div class="row"><span>Version de Marco</span><strong id="ver">1.32</strong></div>
       <div class="row"><span id="upd">Mise à jour</span><button id="check">Vérifier</button></div></div>
   </div>
   <div id="dock">
@@ -1732,6 +1732,7 @@ function Car3D(canvas, model) {
   function pull(u, ms) {
     return new Promise(function (ok, no) {
       var x = new XMLHttpRequest(); x.open('GET', u + '?v=' + Date.now()); x.timeout = ms;
+      try { x.setRequestHeader('Cache-Control', 'no-cache'); x.setRequestHeader('Pragma', 'no-cache'); } catch (e) {}
       x.onload = function () { if (x.status === 200) { ok(x.responseText); } else { no(new Error('erreur ' + x.status)); } };
       x.onerror = function () { no(new Error('pas de réseau')); }; x.ontimeout = function () { no(new Error('réseau trop lent')); }; x.send();
     });
