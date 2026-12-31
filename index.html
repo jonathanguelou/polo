@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="ad5317476f">
+<meta name="version" content="4b23d3c32d">
 <title>Marco</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
@@ -824,7 +824,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
   <div id="brand">Marco</div>
   <div id="car">
     <div id="sig"><i></i><b id="sigt">Pas de signal</b></div>
-    <div id="speed"><div id="kmh">–</div><span>km/h</span></div>
+    <div id="speed"><div id="kmh">–</div><span id="unit">km/h</span></div>
     <canvas id="car3d" aria-label="Voiture en 3D, glisse le doigt pour en faire le tour"></canvas>
     <div id="name">Polo</div>
     <div id="stats">
@@ -1259,6 +1259,7 @@ function Car3D(canvas, model) {
     L.control.attribution({ prefix: false }).addTo(map);
     tiles = new Tiles('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, keepBuffer: 1, crossOrigin: 'anonymous', attribution: '© OpenStreetMap, météo Open-Meteo' }).addTo(map);
     if (last) { map.setView(last, 16); } else { map.setView([46.6, 2.4], 6); }
+    map.on('zoomstart viewreset', function () { glide(0); });
     map.on('dragstart', function () { follow = false; $('center').classList.remove('on'); });
     locate();
   }
@@ -1347,27 +1348,62 @@ function Car3D(canvas, model) {
   setTimeout(function () { try { car = new Car3D($('car3d'), POLO_MODEL); car.night(night); } catch (e) {} }, 60);
   stats();
 
+  // --- Vitesse estimee : l'iPad wifi donne une position toutes les 3 ou 4 s mais pas de vitesse.
+  // On fait passer une droite par les dernieres positions, les plus recentes comptant davantage
+  var track = [], seen = 0, gap = 4;
+  function estimate(ll, t) {
+    var a = track[track.length - 1], i, w, s = 0, st = 0, sx = 0, sy = 0, stt = 0, stx = 0, sty = 0, err = 0, kx = 111320 * Math.cos(ll[0] * Math.PI / 180), q;
+    if (a && t <= a.t) { return a.v; } // position deja recue
+    if (a && t - a.t > 20) { track = []; }
+    q = { ll: ll, t: t, v: null }; track.push(q);
+    track = track.filter(function (o) { return t - o.t <= 14; });
+    if (track.length < 3 || t - track[0].t < 4) { return null; }
+    track.forEach(function (o) {
+      var u = o.t - t, x = (o.ll[1] - ll[1]) * kx, y = (o.ll[0] - ll[0]) * 111320; w = Math.exp(u / 5);
+      s += w; st += w * u; sx += w * x; sy += w * y; stt += w * u * u; stx += w * u * x; sty += w * u * y;
+    });
+    var d = s * stt - st * st, vx = (s * stx - st * sx) / d, vy = (s * sty - st * sy) / d, x0 = (sx - vx * st) / s, y0 = (sy - vy * st) / s;
+    for (i = 0; i < track.length; i++) {
+      var u = track[i].t - t, ex = (track[i].ll[1] - ll[1]) * kx - x0 - vx * u, ey = (track[i].ll[0] - ll[0]) * 111320 - y0 - vy * u;
+      err += Math.exp(u / 5) * (ex * ex + ey * ey);
+    }
+    var v = Math.sqrt(vx * vx + vy * vy);
+    if (Math.sqrt(err / s) > 30 || v > 60) { return null; } // la position saute : mieux vaut un tiret qu'un chiffre faux
+    q.v = { s: v < 2 ? 0 : v, h: (Math.atan2(vx, vy) * 180 / Math.PI + 360) % 360 }; return q.v;
+  }
+  function stale() { // plus rien recu : on n'affiche pas une vieille vitesse
+    if (seen && Date.now() - seen > 15000) { seen = 0; track = []; from = null; $('kmh').textContent = '–'; signal('mid', 'En attente'); }
+  }
+  setInterval(stale, 3000);
+  function glide(sec) { if (me && me._icon) { me._icon.style.transition = sec ? 'transform ' + sec + 's linear' : ''; } }
+
   function moved(p) {
-    var c = p.coords, ll = [c.latitude, c.longitude], first = !spot, good = c.accuracy <= 60;
+    var c = p.coords, ll = [c.latitude, c.longitude], first = !spot, now = Date.now(), good = c.accuracy <= 200, sharp = c.accuracy <= 60;
+    if (seen) { gap = Math.max(.8, Math.min(5, (now - seen) / 1000)); } seen = now;
+    var est = good ? estimate(ll, (p.timestamp || now) / 1000) : null, real = sharp && typeof c.speed === 'number' && c.speed >= 0;
+    if (!good) { track = []; }
+    var sp = real ? c.speed : est ? est.s : null, head = typeof c.heading === 'number' && c.heading >= 0 ? c.heading : est ? est.h : null;
     spot = ll; set('pos', JSON.stringify(ll)); if (first) { theme(); weather(); }
     if (!me) {
       halo = L.circle(ll, { radius: c.accuracy, stroke: false, fillColor: '#2f6fed', fillOpacity: .14, interactive: false }).addTo(map);
       me = L.marker(ll, { interactive: false, icon: L.divIcon({ className: '', iconSize: [48, 48], iconAnchor: [24, 24],
         html: '<svg id="arrow" viewBox="0 0 48 48" width="48" height="48"><circle cx="24" cy="24" r="21" fill="#2f6fed" stroke="#fff" stroke-width="4"/><path id="adir" d="M24 11l9 23-9-5-9 5z" fill="#fff"/></svg>' }) }).addTo(map);
     }
-    me.setLatLng(ll); halo.setLatLng(ll).setRadius(good ? 0 : c.accuracy);
-    var dir = typeof c.heading === 'number' && c.heading >= 0 && c.speed > 1;
-    if (dir) { $('arrow').style.webkitTransform = $('arrow').style.transform = 'rotate(' + c.heading + 'deg)'; }
+    // La carte et la fleche glissent ensemble jusqu'a la position suivante, au lieu d'avancer par a-coups
+    var flow = follow && view === 'map' && !first && map.getBounds().contains(ll) ? gap : 0;
+    glide(flow); me.setLatLng(ll); halo.setLatLng(ll).setRadius(good ? 0 : c.accuracy);
+    var dir = head !== null && sp !== null && sp > (real ? 1 : 2.5);
+    if (dir) { $('arrow').style.webkitTransform = $('arrow').style.transform = 'rotate(' + head + 'deg)'; }
     $('adir').setAttribute('visibility', dir ? 'visible' : 'hidden');
     pill(good ? '' : 'Position approximative, à ' + (c.accuracy < 1000 ? Math.round(c.accuracy) + ' m' : Math.round(c.accuracy / 1000) + ' km') + ' près');
-    var sp = good && typeof c.speed === 'number' && c.speed >= 0;
-    $('kmh').textContent = sp ? Math.round(c.speed * 3.6) : '–';
-    signal(good ? 'ok' : 'mid', good ? 'GPS' : 'Imprécis');
+    $('kmh').textContent = sp !== null ? Math.round(sp * 3.6) : '–';
+    $('unit').textContent = sp !== null && !real ? 'km/h environ' : 'km/h';
+    signal(sharp ? 'ok' : 'mid', real ? 'GPS' : '± ' + (c.accuracy < 1000 ? Math.round(c.accuracy) + ' m' : Math.round(c.accuracy / 1000) + ' km'));
     $('s-alt').textContent = good && typeof c.altitude === 'number' ? Math.round(c.altitude) : '–';
-    if (good) { travel(ll, sp ? c.speed : null); } else { from = null; }
-    if (car && (!sp || c.speed > 3 || c.speed < .8)) { car.driving(sp && c.speed > 3); }
+    if (sp !== null) { travel(ll, sp); } else { from = null; }
+    if (car && (sp === null || sp > 4 || sp < .8)) { car.driving(sp !== null && sp > 4); }
     if (follow && view === 'map') {
-      if (first) { map.setView(ll, good ? 16 : 14); } else { map.panTo(ll, { animate: true, duration: .8, easeLinearity: 1 }); }
+      if (first) { map.setView(ll, good ? 16 : 14); } else { map.panTo(ll, { animate: true, duration: flow || .3, easeLinearity: 1 }); }
     }
   }
   $('center').onclick = function () {
