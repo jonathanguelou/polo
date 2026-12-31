@@ -17,8 +17,8 @@
 <style>
 /* Outfit, licence OFL 1.1, reduite aux lettres de Marco */
 @font-face { font-family: Marque; font-weight: 500; src: url(data:font/woff2;base64,@@FONT@@) format("woff2"); }
-:root { --ink: #14171a; --inv: #fff; --soft: #58626d; --panel: #fafbfc; --pop: #fff; --card: #eef0f3; --main: #f4f5f7; --dock: #e4e7eb; --line: #dde1e6; --land: #e9e6df; --blue: #2f6fed; --stage: transparent; }
-:root.night { --ink: #dfe3e7; --inv: #14171a; --soft: #9aa4ae; --panel: #15181b; --pop: #22272c; --card: #22272c; --main: #1a1d21; --dock: #0d0f11; --line: #343b42; --land: #24282d; --blue: #6c9cf5; --stage: #3d4751; }
+:root { --ink: #14171a; --inv: #fff; --soft: #58626d; --panel: #fafbfc; --pop: #fff; --card: #eef0f3; --main: #f4f5f7; --dock: #e4e7eb; --line: #dde1e6; --land: #e9e6df; --blue: #2f6fed; --stage: transparent; --warn: #9a5b00; }
+:root.night { --ink: #dfe3e7; --inv: #14171a; --soft: #9aa4ae; --panel: #15181b; --pop: #22272c; --card: #22272c; --main: #1a1d21; --dock: #0d0f11; --line: #343b42; --land: #24282d; --blue: #6c9cf5; --stage: #3d4751; --warn: #f0a83a; }
 /* Ecrit pour Safari iOS 12 : pas de flex-gap, clamp, inset, aspect-ratio ni ?. */
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; overflow: hidden; background: var(--dock); }
@@ -95,6 +95,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 #time { font-size: 34px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
 #date, #state span { font-size: 17px; color: var(--soft); }
 #state { text-align: right; }
+#state.off span, #state.off strong { color: var(--warn); }
 #dev { display: block; font-size: 22px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .app { width: 72px; height: 72px; border-radius: 18px; margin: 0 10px; color: #fff; flex: none; position: relative; }
 .app svg { width: 38px; height: 38px; display: block; margin: 0 auto; fill: currentColor; }
@@ -153,7 +154,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 #wx div { margin-left: 10px; min-width: 0; } #deg { display: block; font-size: 25px; font-weight: 600; line-height: 1.15; } #rain { display: block; font-size: 16px; line-height: 1.15; color: var(--soft); } #rain.wet { color: var(--blue); font-weight: 600; }
 #state { flex: 1; min-width: 0; } #theme { width: 60px; height: 60px; border-radius: 30px; flex: none; margin-left: 16px; } #theme:active { opacity: .6; } #theme svg { width: 30px; height: 30px; display: block; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (orientation: portrait) { [data-view=map] #brand { top: auto; bottom: 348px; } #date { display: none; } #dock { padding: 0 20px; } }
-@media (max-width: 600px) { [data-view=map] #brand { display: none; } #dock { padding: 0 12px; } #rain, #state { display: none; } #dr { justify-content: flex-end; } #dl { flex: 2; } #wx { margin-left: 8px; } #wx div { margin-left: 4px; } #deg { font-size: 18px; } .app { margin: 0 3px; } #wx svg { width: 28px; height: 28px; } #time { font-size: 26px; } #theme { margin-left: 0; width: 48px; } }
+@media (max-width: 600px) { [data-view=map] #brand { display: none; } #dock { padding: 0 12px; } #rain, #state { display: none; } #state.off { display: block; } #state.off span { display: none; } #state.off strong { font-size: 14px; white-space: normal; } #dr { justify-content: flex-end; } #dl { flex: 2; } #wx { margin-left: 8px; } #wx div { margin-left: 4px; } #deg { font-size: 18px; } .app { margin: 0 3px; } #wx svg { width: 28px; height: 28px; } #time { font-size: 26px; } #theme { margin-left: 0; width: 48px; } }
 </style>
 </head>
 <body data-view="map">
@@ -200,7 +201,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
     <div class="side" id="dl"><div class="side0"><div id="time">--:--</div><div id="date"></div></div><div id="wx" class="hide"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="wxi" d=""/></svg><div><b id="deg"></b><span id="rain"></span></div></div></div>
     <button class="app" id="a-map" aria-label="Carte"><svg viewBox="0 0 24 24"><path d="M21 3L3 10.6v1.6l7.2 1.6L11.800 21h1.600z"/></svg></button>
     <button class="app" id="a-music" aria-label="Musique"><svg viewBox="0 0 24 24"><path d="M9 4v10.600A3.500 3.500 0 1 0 11 17.700V8h7V4z"/></svg></button>
-    <div class="side" id="dr"><button id="state"><span>Le son sort de</span><strong id="dev">…</strong></button><button id="theme" aria-label="Passer en mode jour ou nuit"><svg viewBox="0 0 24 24"><path id="thi" d=""/></svg></button></div>
+    <div class="side" id="dr"><button id="state"><span id="from">Le son sort de</span><strong id="dev">…</strong></button><button id="theme" aria-label="Passer en mode jour ou nuit"><svg viewBox="0 0 24 24"><path id="thi" d=""/></svg></button></div>
   </div>
 </div>
 
@@ -385,16 +386,31 @@ button { font: inherit; color: inherit; background: none; border: 0; }
   }
   var pollT;
   function poll(ms) { clearTimeout(pollT); pollT = setTimeout(tick, ms); }
+  // --- Reseau : la barre du bas previent quand le partage de connexion est coupe, et tout repart des qu'il revient
+  var offline = false, fails = 0, ticks = 0, checked = false;
+  function link(ok) {
+    fails = ok ? 0 : fails + 1; var off = !ok && (fails > 1 || !navigator.onLine);
+    if (ok && !checked) { version(); }
+    if (off === offline || (!ok && !off)) { return; }
+    offline = off; $('state').className = off ? 'off' : '';
+    $('from').textContent = off ? 'Pas de réseau' : 'Le son sort de';
+    if (off) { $('dev').textContent = "Partage de l'iPhone ?"; } else { back(); }
+  }
+  function back() { wxTry = 0; weather(); if (tiles) { tiles.redraw(); } if (!loaded && view === 'music') { playlists(); } }
+  window.addEventListener('online', function () { if (!demo) { poll(0); } });
+  window.addEventListener('offline', function () { if (!demo) { link(false); } });
   function tick() {
     if (document.hidden || (!demo && !get('refresh'))) { return; }
-    var n = seq;
+    var n = seq, id = ++ticks; // une vieille demande restee bloquee ne doit rien changer
     api('GET', '/me/player?additional_types=track,episode').then(function (s) {
-      if (n === seq) { render(s); }
-      if (n === seq) { poll(s && s.is_playing ? 4000 : 6000); }
+      if (id !== ticks) { return; }
+      link(true);
+      if (n === seq) { render(s); poll(s && s.is_playing ? 4000 : 6000); }
     }, function (e) {
-      if (!e.status) { $('dev').textContent = 'Hors ligne'; }
-      else if (e.status === 403) { $('dev').textContent = 'Accès refusé'; explain(e); }
-      if (n === seq) { poll(e.status === 429 ? 60000 : 8000); }
+      if (id !== ticks) { return; }
+      if (e.status) { link(true); } else if (!e.denied) { link(false); }
+      if (e.status === 403) { $('dev').textContent = 'Accès refusé'; explain(e); }
+      if (n === seq) { poll(e.status === 429 ? 60000 : e.status ? 8000 : 3000); }
     });
   }
   // Sans appareil actif, on reveille le telephone s'il est visible chez Spotify
@@ -701,12 +717,17 @@ button { font: inherit; color: inherit; background: none; border: 0; }
     history.replaceState(null, '', location.pathname);
     askLogin("Touche « Connecter l'iPad », puis connecte-toi à Spotify.", true); show('go', false); show('try', false);
   } else if (get('refresh')) { poll(0); } else { askLogin(); }
-  // Si l'iPad a garde une ancienne version en memoire, on recharge une fois
-  var mine = document.querySelector('meta[name=version]').content;
-  timed(fetch(location.pathname, { cache: 'no-store' })).then(function (r) { return r.text(); }).then(function (x) {
-    var m = /<meta name="version" content="([^"]+)"/.exec(x);
-    if (m && m[1] !== mine && get('rv') !== m[1]) { set('rv', m[1]); location.reload(true); }
-  }).catch(function () {});
+  // Nouvelle version en ligne : on recharge une fois. sw.js garde l'appli pour l'ouvrir sans reseau
+  function version() {
+    if (checked) { return; } checked = true;
+    var mine = document.querySelector('meta[name=version]').content;
+    fetch(location.pathname, { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (x) {
+      var m = /<meta name="version" content="([^"]+)"/.exec(x);
+      if (m && m[1] !== mine && get('rv') !== m[1] && !demo) { set('rv', m[1]); location.reload(); }
+    }).catch(function () { checked = false; });
+  }
+  version();
+  if (navigator.serviceWorker) { navigator.serviceWorker.register('sw.js').catch(function () {}); }
   window.addEventListener('hashchange', function () { location.reload(); });
 })();
 </script>
