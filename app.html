@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="446dd83756">
+<meta name="version" content="d1ec660b1e">
 <title>Marco</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
@@ -814,6 +814,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 #v-set { display: none; z-index: 1500; background: var(--main); padding: 22px 28px; } body.reg #v-set { display: block; }
 #v-set h2 { font-size: 30px; font-weight: 600; margin-bottom: 18px; }
 .row { display: flex; align-items: center; justify-content: space-between; min-height: 68px; padding: 0 20px; border-radius: 16px; background: var(--card); font-size: 20px; } .row strong { font-weight: 600; font-variant-numeric: tabular-nums; }
+.row + .row { margin-top: 10px; } .row span { min-width: 0; margin-right: 16px; } #check { flex: none; height: 48px; padding: 0 22px; border-radius: 24px; background: var(--ink); color: var(--inv); font-size: 18px; font-weight: 500; } #check:active { opacity: .6; }
 #main { z-index: 0; }
 /* Carburant : la liste prend la place de la voiture, la carte montre les prix */
 #fuel { position: absolute; left: 0; top: 44px; bottom: 96px; width: 348px; display: none; flex-direction: column; }
@@ -886,7 +887,8 @@ body.fuel #fuel { display: flex; } body.fuel #car, body.fuel #player { display: 
       </div>
     </div>
     <div class="view" id="v-music"><div id="mhead"><h2>Mes playlists</h2><button id="link">Connecter un iPad</button></div><div id="plist"></div></div>
-    <div class="view" id="v-set"><h2>Réglages</h2><div class="row"><span>Version de Marco</span><strong id="ver">1.29</strong></div></div>
+    <div class="view" id="v-set"><h2>Réglages</h2><div class="row"><span>Version de Marco</span><strong id="ver">1.30</strong></div>
+      <div class="row"><span id="upd">Mise à jour</span><button id="check">Vérifier</button></div></div>
   </div>
   <div id="dock">
     <div class="side" id="dl"><div class="side0"><div id="time">--:--</div><div id="date"></div></div><div id="wx" class="hide"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="wxi" d=""/></svg><div><b id="deg"></b><span id="rain"></span></div></div></div>
@@ -1693,6 +1695,7 @@ function Car3D(canvas, model) {
 
   // --- Demarrage
   clock(); setInterval(clock, 1000); setInterval(bar, 500); theme(); setInterval(function () { theme(); sky(); weather(); }, 15000); open(get('view') === 'music' ? 'music' : 'map');
+  if (/^\?m=/.test(location.search)) { history.replaceState(null, '', location.pathname + location.hash); }
   var q = {};
   location.search.slice(1).split('&').forEach(function (p) { var i = p.indexOf('='); if (i > 0) { q[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1)); } });
   if (q.code || q.error) {
@@ -1711,19 +1714,38 @@ function Car3D(canvas, model) {
     history.replaceState(null, '', location.pathname);
     askLogin("Touche « Connecter l'iPad », puis connecte-toi à Spotify.", true); show('go', false); show('try', false);
   } else if (get('refresh')) { poll(0); } else { askLogin(); }
-  // Nouvelle version en ligne : cherchee a l'ouverture, a chaque retour dans l'appli et chaque minute, jamais en roulant. Recharger suffit, le lanceur fait le reste
-  function version() {
-    if (demo || document.hidden || Date.now() - seen < 20000 || parseInt($('kmh').textContent, 10) > 3) { return; } checked = true; seen = Date.now();
-    var mine = document.querySelector('meta[name=version]').content;
-    timed(fetch('version.txt?v=' + seen)).then(function (r) { if (!r.ok) { throw new Error('version'); } return r.text(); }).then(function (t) {
-      t = t.trim(); var last = (get('rv') || '').split(' ');
-      if (!/^[0-9a-f]{10}$/.test(t) || t === mine || demo || (last[0] === t && Date.now() - (last[1] || 0) < 120000)) { return; }
-      set('rv', t + ' ' + Date.now()); toast('Nouvelle version de Marco, je recharge.'); setTimeout(function () { location.reload(); }, 1500);
-    }).catch(function () { checked = false; seen = 0; });
+  // Nouvelle version en ligne : cherchee a l'ouverture, a chaque retour dans l'appli et chaque minute, jamais en roulant.
+  // L'appli la telecharge en entier et la range avant de repartir : le lanceur n'a plus qu'a l'ouvrir, meme si le reseau est lent.
+  // L'adresse change a chaque fois, car iOS 12 peut ressortir l'ancienne page de sa memoire sur un simple rechargement
+  var busy = false;
+  function news(t) { $('upd').textContent = t; }
+  function pull(u, ms) {
+    return new Promise(function (ok, no) {
+      var x = new XMLHttpRequest(); x.open('GET', u + '?v=' + Date.now()); x.timeout = ms;
+      x.onload = function () { if (x.status === 200) { ok(x.responseText); } else { no(new Error('erreur ' + x.status)); } };
+      x.onerror = function () { no(new Error('pas de réseau')); }; x.ontimeout = function () { no(new Error('réseau trop lent')); }; x.send();
+    });
   }
-  setInterval(version, 60000);
+  function version(hand) {
+    hand = hand === true;
+    if (demo || busy || document.hidden || (!hand && (Date.now() - seen < 20000 || parseInt($('kmh').textContent, 10) > 3))) { return; }
+    checked = busy = true; seen = Date.now(); if (hand) { news('Vérification…'); }
+    var mine = document.querySelector('meta[name=version]').content, next;
+    pull('version.txt', 15000).then(function (t) {
+      next = t.trim(); if (!/^[0-9a-f]{10}$/.test(next)) { throw new Error('réponse inattendue'); }
+      if (next === mine) { return null; }
+      news('Nouvelle version, téléchargement…'); return pull('app.html', 90000);
+    }).then(function (x) {
+      if (x === null) { busy = false; news('À jour, vérifié à ' + $('time').textContent); return; }
+      if (x.indexOf('<meta name="version" content="' + next + '"') < 0 || !/<\/html>\s*$/.test(x)) { throw new Error('version pas encore prête'); }
+      try { localStorage.setItem('polo_appli', x); } catch (e) { try { localStorage.removeItem('polo_appli'); } catch (f) {} }
+      toast('Nouvelle version de Marco, je recharge.'); setTimeout(function () { location.replace(location.pathname + '?m=' + next + '-' + Date.now()); }, 1200);
+    }).catch(function (e) { busy = checked = false; news('Échec : ' + e.message + '. Nouvel essai dans une minute.'); });
+  }
+  $('check').onclick = function () { version(true); };
+  setInterval(function () { version(); }, 60000);
   // iOS 12 oublie parfois visibilitychange dans une appli de l'ecran d'accueil
-  window.addEventListener('pageshow', version); window.addEventListener('focus', version);
+  window.addEventListener('pageshow', function () { version(); }); window.addEventListener('focus', function () { version(); });
   (function () { var v = document.querySelector('meta[name=version]').content, old = get('vu'); set('vu', v); if (old && old !== v) { toast('Marco est à jour.'); } })();
   version(); relay();
   if (navigator.serviceWorker) { navigator.serviceWorker.register('sw.js').catch(function () {}); }
