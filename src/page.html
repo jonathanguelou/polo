@@ -177,6 +177,31 @@ body.fuel #fuel { display: flex; } body.fuel #car, body.fuel #player { display: 
 .st span { min-width: 0; flex: 1; } .st i { display: block; font-style: normal; font-size: 19px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .st small { display: block; font-size: 15px; line-height: 1.3; color: var(--soft); }
 .fp { position: absolute; left: 0; top: 0; -webkit-transform: translate(-50%, -100%); transform: translate(-50%, -100%); background: var(--pop); color: var(--ink); font: 600 18px/1 -apple-system, "Helvetica Neue", Arial, sans-serif; padding: 9px 11px; border-radius: 13px; white-space: nowrap; border: 2px solid var(--line); font-variant-numeric: tabular-nums; }
 .fp.best { background: var(--good); border-color: var(--good); color: var(--inv); } .fp.on { background: var(--ink); border-color: var(--ink); color: var(--inv); font-size: 22px; }
+/* GPS */
+#hud > * { pointer-events: auto; } #hud > .hide { display: none !important; }
+#where { display: flex; align-items: center; height: 64px; width: 100%; max-width: 400px; padding: 0 24px; border-radius: 32px; background: var(--pop); color: var(--soft); font-size: 22px; font-weight: 500; margin-bottom: 10px; } #where:active { opacity: .7; }
+#where svg { width: 30px; height: 30px; margin-right: 14px; flex: none; fill: none; stroke: var(--blue); stroke-width: 2.6; stroke-linecap: round; }
+#turn { max-width: 460px; border-radius: 24px; overflow: hidden; background: #1f5fe0; color: #fff; margin-bottom: 10px; } .night #turn { background: #1a4db3; }
+#t-now { display: flex; align-items: center; padding: 16px 22px 16px 16px; min-height: 122px; } #t-txt { min-width: 0; flex: 1; }
+#t-icon { width: 88px; height: 88px; margin-right: 16px; flex: none; } #t-icon svg, #t-next svg { display: block; width: 100%; height: 100%; fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; } #turn text { fill: #fff; stroke: none; font: 700 12px -apple-system, "Helvetica Neue", Arial, sans-serif; text-anchor: middle; }
+#t-dist { display: block; font-size: 46px; font-weight: 600; line-height: 1.05; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+#t-street { font-size: 23px; line-height: 1.22; font-weight: 500; margin-top: 4px; max-height: 56px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+#t-next { display: flex; align-items: center; background: rgba(0,0,0,.2); padding: 8px 22px; font-size: 19px; } #t-next svg { width: 34px; height: 34px; margin: 0 10px 0 12px; flex: none; } #t-next b { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#preview, #trip { position: absolute; left: 16px; right: 16px; bottom: 26px; z-index: 2; border-radius: 24px; background: var(--pop); display: flex; align-items: center; padding: 14px 14px 14px 24px; }
+.pv { flex: 1; min-width: 0; margin-right: 14px; } .pv strong { display: block; font-size: 25px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pv span { display: block; font-size: 19px; line-height: 1.3; color: var(--soft); margin-top: 3px; }
+#preview button { flex: none; height: 68px; padding: 0 24px; border-radius: 34px; font-size: 21px; font-weight: 600; } #p-no { color: var(--soft); } #go2 { background: #1f5fe0; color: #fff; padding: 0 34px !important; } #go2:disabled { opacity: .4; } #preview button:active, #trip button:active { opacity: .6; }
+#trip { right: auto; width: 540px; max-width: calc(100% - 32px); padding: 10px 10px 10px 26px; } #trip div { flex: 1; min-width: 0; white-space: nowrap; } #trip strong { display: block; font-size: 29px; font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums; } #trip span { font-size: 16px; color: var(--soft); } #trip div:first-child strong { color: var(--good); }
+#trip button { width: 64px; height: 64px; border-radius: 32px; background: var(--card); margin-left: 8px; flex: none; } #trip svg { width: 32px; height: 32px; display: block; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; } #r-stop { color: #d6304a; } .night #r-stop { color: #f0697e; } #r-voice .x, #r-voice.off .w { display: none; } #r-voice.off .x { display: inline; } #r-voice.off { color: var(--soft); }
+.night .rcase { stroke: #0d0f11; } .night .rline { stroke: #5b92ff; } #flag path { fill: #1f5fe0; stroke: #fff; stroke-width: 3; } #flag circle { fill: #fff; }
+body.fuel #where, body.fuel #turn, body.fuel #trip, body.fuel #preview, body.reg #preview, body.reg #trip, [data-view=music] #preview, [data-view=music] #trip { display: none; }
+#dest { background: var(--main); z-index: 3; display: flex; flex-direction: column; } #dform { display: flex; align-items: center; padding: 14px 16px 8px 6px; flex: none; }
+#dclose { width: 60px; height: 64px; flex: none; } #dclose svg { width: 38px; height: 38px; display: block; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+#dq { flex: 1; min-width: 0; height: 64px; border: 0; border-radius: 32px; padding: 0 26px; font: 500 23px -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--ink); background: var(--card); -webkit-appearance: none; -webkit-user-select: text; user-select: text; outline: none; } #dq::-webkit-search-decoration, #dq::-webkit-search-cancel-button { -webkit-appearance: none; } #dq::placeholder { color: var(--soft); }
+#dres { flex: 1; min-height: 0; overflow-y: scroll; -webkit-overflow-scrolling: touch; padding: 0 16px 16px; font-size: 21px; color: var(--soft); } #dres p { padding: 18px 14px; }
+.dr { display: flex; align-items: center; width: 100%; min-height: 74px; padding: 8px 14px; text-align: left; color: var(--ink); border-radius: 16px; } .dr:active { background: var(--card); } .dr svg { width: 34px; height: 34px; margin-right: 18px; flex: none; fill: none; stroke: var(--blue); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .dr span { min-width: 0; flex: 1; } .dr b { display: block; font-size: 22px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .dr small { display: block; font-size: 17px; line-height: 1.35; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fgo { display: block; width: calc(100% - 16px); margin: 4px 8px 12px; height: 56px; border-radius: 28px; background: #1f5fe0; color: #fff; font-size: 20px; font-weight: 600; } .fgo:active { opacity: .6; }
+@media (max-width: 760px) { #trip { width: auto; right: 16px; padding-left: 18px; } #trip strong { font-size: 23px; } #trip span { font-size: 14px; } #trip button { width: 54px; height: 54px; margin-left: 5px; } #preview { flex-wrap: wrap; } .pv { flex: none; width: 100%; margin: 0 0 10px; } #preview button { flex: 1; height: 58px; } }
+@media (max-width: 600px) { #t-now { min-height: 0; padding: 10px 14px; } #t-icon { width: 58px; height: 58px; margin-right: 12px; } #t-dist { font-size: 32px; } #t-street { font-size: 18px; } #t-next { padding: 6px 14px; font-size: 16px; } #where { height: 56px; font-size: 19px; padding: 0 18px; } }
 #lt.mark { font: 500 64px/1.1 Marque, sans-serif; letter-spacing: -.02em; }
 #car3d { background: radial-gradient(ellipse 50% 46% at 50% 56%, var(--stage), transparent); }
 .night #a-map { background: #187a43; } .night #a-music { background: #a92539; } .night #a-fuel { background: #6535ad; } .night #a-set { background: #47515b; } .night #cover, .night .pl i { opacity: .88; }
@@ -185,7 +210,7 @@ body.fuel #fuel { display: flex; } body.fuel #car, body.fuel #player { display: 
 #wx div { margin-left: 10px; min-width: 0; } #deg { display: block; font-size: 25px; font-weight: 600; line-height: 1.15; } #rain { display: block; font-size: 16px; line-height: 1.15; color: var(--soft); } #rain.wet { color: var(--blue); font-weight: 600; }
 #state { flex: 1; min-width: 0; } #theme { width: 60px; height: 60px; border-radius: 30px; flex: none; margin-left: 16px; } #theme:active { opacity: .6; } #theme svg { width: 30px; height: 30px; display: block; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (orientation: portrait) { #fuel { top: auto; bottom: 96px; width: 100%; height: 290px; padding-top: 10px; } #fs { margin-top: 8px; } body.fuel #brand { display: none; } [data-view=map] #brand { top: auto; bottom: 348px; } #date { display: none; } #dock { padding: 0 20px; } }
-@media (max-width: 600px) { .app { width: 50px; height: 50px; margin: 0 4px; border-radius: 14px; } .app svg { width: 30px; height: 30px; } .app.on::after { left: 14px; right: 14px; } body.fuel #left { display: none !important; } body.fuel #main { bottom: 406px; } #fuel { width: 100%; height: 310px; } [data-view=map] #brand { display: none; } #dock { padding: 0 12px; } #rain, #state { display: none; } #state.off { display: block; } #state.off span { display: none; } #state.off strong { font-size: 14px; white-space: normal; } #dr { justify-content: flex-end; } #dl { flex: 2; } #wx { margin-left: 8px; } #wx div { margin-left: 4px; } #deg { font-size: 18px; } .app { margin: 0 3px; } #wx svg { width: 28px; height: 28px; } #time { font-size: 26px; } #theme { margin-left: 0; width: 48px; } }
+@media (max-width: 600px) { .app { width: 50px; height: 50px; margin: 0 4px; border-radius: 14px; } .app svg { width: 30px; height: 30px; } .app.on::after { left: 14px; right: 14px; } body.fuel #left { display: none !important; } body.fuel #main { bottom: 406px; } #fuel { width: 100%; height: 310px; } [data-view=map] #brand { display: none; } #dock { padding: 0 12px; } #wx, #state { display: none !important; } #state.off { display: block !important; } #state.off span { display: none; } #state.off strong { font-size: 14px; white-space: normal; } #dr { justify-content: flex-end; } #dl { flex: 2; } #wx { margin-left: 8px; } #wx div { margin-left: 4px; } #deg { font-size: 18px; } .app { margin: 0 3px; } #wx svg { width: 28px; height: 28px; } #time { font-size: 26px; } #theme { margin-left: 0; width: 48px; } }
 </style>
 </head>
 <body data-view="map">
@@ -222,6 +247,8 @@ body.fuel #fuel { display: flex; } body.fuel #car, body.fuel #player { display: 
     <div class="view" id="v-map">
       <div id="map"></div>
       <div id="hud">
+        <button id="where"><svg viewBox="0 0 24 24"><path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500L20.500 20.500"/></svg><span>Où va-t-on ?</span></button>
+        <div id="turn" class="hide"><div id="t-now"><div id="t-icon"></div><div id="t-txt"><strong id="t-dist"></strong><div id="t-street"></div></div></div><div id="t-next" class="hide"></div></div>
         <button id="demo" class="hide">Démo, tout est simulé. Quitter</button>
         <div id="gps" class="hide"></div>
       </div>
@@ -231,6 +258,9 @@ body.fuel #fuel { display: flex; } body.fuel #car, body.fuel #player { display: 
         <button class="mb" id="zout" aria-label="Dézoomer"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
       </div>
     </div>
+    <div id="preview" class="hide"><div class="pv"><strong id="p-name"></strong><span id="p-sub"></span></div><button id="p-no">Annuler</button><button id="go2">Y aller</button></div>
+    <div id="trip" class="hide"><div><strong id="r-at"></strong><span>arrivée</span></div><div><strong id="r-min"></strong><span>restant</span></div><div><strong id="r-km"></strong><span>distance</span></div><button id="r-voice" aria-label="Couper la voix"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="w" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button><button id="r-stop" aria-label="Arrêter le guidage"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="view hide" id="dest"><form id="dform" action="#"><button type="button" id="dclose" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><input id="dq" type="search" placeholder="Adresse, ville, magasin…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></form><div id="dres"></div></div>
     <div class="view" id="v-music"><div id="mhead"><button id="mback" class="hide" aria-label="Retour aux playlists"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="mt">Mes playlists</h2><button id="link">Connecter un iPad</button></div><div id="plist"></div><div id="tracks" class="hide"></div></div>
     <div class="view" id="v-set"><h2>Réglages</h2><div class="row"><span>Version de Marco</span><strong id="ver">@@NUMERO@@</strong></div>
       <div class="row"><span id="upd">Mise à jour</span><button id="check">Vérifier</button></div></div>
@@ -436,7 +466,7 @@ body.fuel #fuel { display: flex; } body.fuel #car, body.fuel #player { display: 
   var pollT;
   function poll(ms) { clearTimeout(pollT); pollT = setTimeout(tick, ms); }
   // --- Reseau : la barre du bas previent quand le partage de connexion est coupe, et tout repart des qu'il revient
-  var offline = false, fails = 0, ticks = 0, checked = false, seen = 0;
+  var offline = false, fails = 0, ticks = 0, checked = false, askedAt = 0; // askedAt : ne pas confondre avec seen, l'heure de la derniere position
   function link(ok) {
     fails = ok ? 0 : fails + 1; var off = !ok && (fails > 1 || !navigator.onLine);
     if (ok && !checked) { version(); }
@@ -593,10 +623,10 @@ body.fuel #fuel { display: flex; } body.fuel #car, body.fuel #player { display: 
     var last = null; try { last = JSON.parse(get('pos')); } catch (e) {}
     map = L.map('map', { zoomControl: false, fadeAnimation: false, attributionControl: false });
     L.control.attribution({ prefix: false }).addTo(map);
-    tiles = new Tiles('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, keepBuffer: 1, crossOrigin: 'anonymous', attribution: '© OpenStreetMap, météo Open-Meteo, prix data.economie.gouv.fr' }).addTo(map);
+    tiles = new Tiles('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, keepBuffer: 1, crossOrigin: 'anonymous', attribution: '© OpenStreetMap, météo Open-Meteo, prix data.economie.gouv.fr, route Valhalla' }).addTo(map);
     if (last) { map.setView(last, 16); } else { map.setView([46.6, 2.4], 6); }
     map.on('zoomstart viewreset', function () { glide(0); });
-    map.on('dragstart', function () { follow = false; $('center').classList.remove('on'); });
+    map.on('dragstart', function () { follow = false; freeAt = Date.now(); $('center').classList.remove('on'); });
     locate();
   }
   // --- GPS de l'iPhone : Traccar Client envoie sa position chaque seconde au relais (dossier relais/), qui la pousse ici.
@@ -778,15 +808,17 @@ body.fuel #fuel { display: flex; } body.fuel #car, body.fuel #player { display: 
     var est = good ? estimate(ll, (p.timestamp || now) / 1000) : null, real = sharp && typeof c.speed === 'number' && c.speed >= 0;
     if (!good) { track = []; }
     var sp = real ? c.speed : est ? est.s : null, head = typeof c.heading === 'number' && c.heading >= 0 ? c.heading : est ? est.h : null;
-    spot = ll; set('pos', JSON.stringify(ll)); if (first) { theme(); weather(); setTimeout(loadFuel, 0); }
+    spot = ll; set('pos', JSON.stringify(ll)); if (first) { theme(); weather(); setTimeout(loadFuel, 0); setTimeout(resume, 0); }
+    route.speed = sp || 0; route.head = head === null ? undefined : head;
+    var vis = good && nav && guide(ll, sp || 0, c.accuracy) || ll; if (vis !== ll) { head = (nav.head * 180 / Math.PI + 360) % 360; }
     if (!me) {
       halo = L.circle(ll, { radius: c.accuracy, stroke: false, fillColor: '#2f6fed', fillOpacity: .14, interactive: false }).addTo(map);
       me = L.marker(ll, { interactive: false, icon: L.divIcon({ className: '', iconSize: [48, 48], iconAnchor: [24, 24],
         html: '<svg id="arrow" viewBox="0 0 48 48" width="48" height="48"><circle cx="24" cy="24" r="21" fill="#2f6fed" stroke="#fff" stroke-width="4"/><path id="adir" d="M24 11l9 23-9-5-9 5z" fill="#fff"/></svg>' }) }).addTo(map);
     }
     // La carte et la fleche glissent ensemble jusqu'a la position suivante, au lieu d'avancer par a-coups
-    var flow = follow && view === 'map' && !first && map.getBounds().contains(ll) ? gap : 0;
-    glide(flow); me.setLatLng(ll); halo.setLatLng(ll).setRadius(good ? 0 : c.accuracy);
+    var flow = follow && view === 'map' && !first && map.getBounds().contains(vis) ? gap : 0;
+    glide(flow); me.setLatLng(vis); halo.setLatLng(vis).setRadius(good ? 0 : c.accuracy);
     var dir = head !== null && sp !== null && sp > (real ? 1 : 2.5);
     if (dir) { $('arrow').style.webkitTransform = $('arrow').style.transform = 'rotate(' + head + 'deg)'; }
     $('adir').setAttribute('visibility', dir ? 'visible' : 'hidden');
@@ -798,15 +830,15 @@ body.fuel #fuel { display: flex; } body.fuel #car, body.fuel #player { display: 
     if (sp !== null) { travel(ll, sp); } else { from = null; }
     if (car && (sp === null || sp > 4 || sp < .8)) { car.driving(sp !== null && sp > 4); }
     if (follow && view === 'map') {
-      if (first) { map.setView(ll, good ? 16 : 14); } else { map.panTo(ll, { animate: true, duration: flow || .3, easeLinearity: 1 }); }
+      if (first) { map.setView(ll, good ? 16 : 14); } else { map.panTo(ahead(vis), { animate: true, duration: flow || .3, easeLinearity: 1 }); }
     }
   }
   $('center').onclick = function () {
     follow = true; $('center').classList.add('on');
-    if (spot) { map.setView(spot, Math.max(map.getZoom(), 15)); } else { locate(); }
+    autoZoom = true; if (spot) { map.setView(ahead(spot), Math.max(map.getZoom(), 15)); } else { locate(); }
   };
-  $('zin').onclick = function () { map.zoomIn(); };
-  $('zout').onclick = function () { map.zoomOut(); };
+  $('zin').onclick = function () { autoZoom = false; map.zoomIn(); };
+  $('zout').onclick = function () { autoZoom = false; map.zoomOut(); };
 
   // --- Carburant : prix officiels (data.economie.gouv.fr), enseignes d'OpenStreetMap. La position envoyee est arrondie a 1 km environ
   var FUELS = [['e10', 'SP95-E10'], ['sp98', 'SP98'], ['gazole', 'Gazole'], ['e85', 'E85'], ['sp95', 'SP95'], ['gplc', 'GPL']];
@@ -845,6 +877,7 @@ body.fuel #fuel { display: flex; } body.fuel #car, body.fuel #player { display: 
       t.appendChild(el('small', '', euro(s.km, s.km < 10 ? 1 : 0) + ' km' + (brands[s.id] ? ', ' + s.ville : '')));
       t.appendChild(el('small', '', s.id === fSel ? s.adr + (s.h24 ? ', 24 h/24' : '') : 'Prix : ' + age(s.m[fuel])));
       b.appendChild(t); b.onclick = function () { pick(s); }; $('fl').appendChild(b);
+      if (s.id === fSel) { var g = el('button', 'fgo', 'Y aller'); g.onclick = function () { open('map'); choose({ name: name, sub: [s.adr, s.ville].filter(Boolean).join(', '), ll: s.ll }, true); }; $('fl').appendChild(g); }
       if (fLayer) {
         L.marker(s.ll, { icon: L.divIcon({ className: '', iconSize: [0, 0], html: '<div class="fp' + (s.id === fSel ? ' on' : best ? ' best' : '') + '">' + euro(s.p[fuel], 2) + '</div>' }), zIndexOffset: s.id === fSel ? 2000 : best ? 1000 : 0 }).on('click', function () { pick(s); }).addTo(fLayer);
       }
@@ -900,6 +933,7 @@ body.fuel #fuel { display: flex; } body.fuel #car, body.fuel #player { display: 
   [].forEach.call($('fs').children, function (b) { b.onclick = function () { fsort = b.getAttribute('data-s'); set('fsort', fsort); fSel = null; $('fl').scrollTop = 0; fFit = true; free(); drawFuel(); }; });
   setInterval(function () { if (inFuel()) { loadFuel(); if (!fSel) { drawFuel(); } } }, 15000);
 
+@@NAV_JS@@
   // --- Barre d'applis : pour en ajouter une, un bouton .app et une vue .view
   var view = null;
   function open(v) { // Carburant est la vue Carte, avec la liste a la place de la voiture
@@ -913,7 +947,7 @@ body.fuel #fuel { display: flex; } body.fuel #car, body.fuel #player { display: 
       if (!fLayer) { fLayer = L.layerGroup(); } fLayer.addTo(map); free(); fFit = true; if (!was) { fSel = null; } loadFuel(); drawFuel(); return;
     }
     if (fLayer) { fLayer.remove(); }
-    if (car) { car.draw(); } if (follow && spot) { map.setView(spot, refit ? 16 : map.getZoom()); } refit = false;
+    if (car) { car.draw(); } if (nav && !nav.going && !$('preview').classList.contains('hide')) { free(); fit(); } else if (follow && spot) { map.setView(ahead(spot), refit ? 16 : map.getZoom()); } refit = false; if (nav && nav.going && spot) { guide(spot, route.speed || 0, 20); }
   }
   $('a-set').onclick = function () { open('set'); };
   $('a-fuel').onclick = function () { open('fuel'); };
@@ -925,7 +959,7 @@ body.fuel #fuel { display: flex; } body.fuel #car, body.fuel #player { display: 
   $('here').onclick = function () { show('inst', false); adopt(key); };
 
   document.addEventListener('touchmove', function (e) {
-    if (!$('plist').contains(e.target) && !$('tracks').contains(e.target) && !$('fl').contains(e.target) && !$('fk').contains(e.target)) { e.preventDefault(); }
+    if (!$('plist').contains(e.target) && !$('tracks').contains(e.target) && !$('fl').contains(e.target) && !$('fk').contains(e.target) && !$('dres').contains(e.target)) { e.preventDefault(); }
   }, { passive: false });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { clock(); poll(0); theme(); sky(); weather(); relay(); version(); if (map) { locate(); } } });
 
@@ -983,8 +1017,13 @@ body.fuel #fuel { display: flex; } body.fuel #car, body.fuel #player { display: 
   function startDemo() {
     demo = true; if (ws) { ws.onclose = null; ws.close(); ws = null; } show('login', false); show('demo', true); trip = { m: 0, s: 0, t: 0 }; from = null; spot = null; follow = true; stations = null; brands = {};
     if (watch !== null) { navigator.geolocation.clearWatch(watch); watch = null; }
-    var a = 0, v = 0, n = 0, R = 420;
+    var a = 0, v = 0, n = 0, R = 420, sim = {};
     function go() {
+      if (nav && nav.going) {
+        if (sim.n !== nav) { sim = { n: nav, m: 0, v: 0 }; } sim.v = Math.min(sim.v + 2, 14); sim.m = Math.min(nav.total, sim.m + sim.v); var k = 0; while (k < nav.pts.length - 2 && nav.cum[k + 1] < sim.m) { k++; }
+        var A = nav.pts[k], B = nav.pts[k + 1], w = Math.min(1, (sim.m - nav.cum[k]) / Math.max(1, nav.cum[k + 1] - nav.cum[k]));
+        moved({ coords: { latitude: A[0] + (B[0] - A[0]) * w, longitude: A[1] + (B[1] - A[1]) * w, accuracy: 6, speed: sim.v, heading: null, altitude: 40 } }); return;
+      }
       n++; var target = n % 50 < 38 ? 13.5 : 0; v += Math.max(-2.5, Math.min(1.6, target - v)); a += v / R;
       moved({ coords: { latitude: 48.8738 + Math.sin(a) * R / 111320, longitude: 2.295 + Math.cos(a) * R / 73200, accuracy: 6, speed: v, heading: ((360 - a * 57.2958) % 360 + 360) % 360, altitude: 58 + 6 * Math.sin(a) } });
     }
@@ -1033,8 +1072,8 @@ body.fuel #fuel { display: flex; } body.fuel #car, body.fuel #player { display: 
   }
   function version(hand) {
     hand = hand === true;
-    if (demo || pulling || document.hidden || (!hand && (Date.now() - seen < 20000 || parseInt($('kmh').textContent, 10) > 3))) { return; }
-    checked = pulling = true; seen = Date.now(); if (hand) { news('Vérification…'); }
+    if (demo || pulling || (nav && !hand) || document.hidden || (!hand && (Date.now() - askedAt < 20000 || parseInt($('kmh').textContent, 10) > 3))) { return; }
+    checked = pulling = true; askedAt = Date.now(); if (hand) { news('Vérification…'); }
     var mine = document.querySelector('meta[name=version]').content, next;
     pull('version.txt', 15000).then(function (t) {
       next = t.trim(); if (!/^[0-9a-f]{10}$/.test(next)) { throw new Error('réponse inattendue'); }
