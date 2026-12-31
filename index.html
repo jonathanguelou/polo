@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="937ecf94ad">
+<meta name="version" content="d8483f6645">
 <title>Marco</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
@@ -678,8 +678,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
 <style>
 /* Outfit, licence OFL 1.1, reduite aux lettres de Marco */
 @font-face { font-family: Marque; font-weight: 500; src: url(data:font/woff2;base64,d09GMgABAAAAAAO0ABAAAAAABzgAAANYAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbgSQcKgZgP1NUQVQqAFQRCAqDPIJ9ATYCJAMYCw4ABCAFg1IHIAwHG9EFIJ6DTdknNU4IIynSQLGe+/Pjed79yvuS/NkSsCRwe0a2ssK0ii2BUitLrAyBUZSft8ve39kY1YJI8jeYDcTZicYntEF7rtldCaITSrDbBi90/9+TlaChhm6mjUXQeYIhzqlhFo4JWKCBpQGdpxPf39970NctGAG+zUvDr1mmXGnm8fEXFMwCFFEMIphhEw/Z6aa2Pii8MC2uQqEGPS3I+Xl+FbIRRFNMU8ywBzJLQyyAxKApndppnaFPsY4c27jINAD6XxBF1UQVETEoIqIKZtjClCZdrcsMrUTRbwPloWwIwORyTM6BJyoQfui/w4fCFWN8/fb/L3wykQOBfCsXgHVyREwTLIKwiuwalRIRAopARug3KKhYhBAsInccmGWaohmbNovB9zSGu/Vn/V63I0mfUvrNBSMwC9NxD3gNQANEFUWZV1KUpSgulhfmZeTN51J58lxCP5Q7YpRNr716lf2vX89cf/mS6y9enF1/jfa/ejRj7cEL118+PIMGB1AeMor3nb4HwK4IlsF9a/+FF3GUZj4m5JqGNIgREpH9kPiuue/A8Z3kk7YLXZo3vpnTdUH4eeD1TBf0wE/DdJzCMbaJ7PtTCRzsc7i7fWs+V3e/Q0fFW7rrrGp8Y7vphgZbrRrl8lPj+0vFUmHL6jvLp5M8xlwTiVkek6EpSxWZTJ7Umj85rRZN3aft2pNJMllVoVA9vYlLJLimpgTDgkfE4QSropxBc0ODLZbaF2aTI2K5MfzJkW+r72b2jHaxPbrDG2Tzwz+LHWcBBFl+ZOT7RWmyKPZnWiW+waePv//Dt4NVlvSe7igkiVcYKUV5W8Gc2wDmf1sPIPK7o3IGJmsLtJUGUOarNcULipyCIxBGnsEcY5lSl1XBdBcR0nKAKaCCWOIkKOb4AKpdHrQbDAwO+s+OLImnhBDMSpLQzOv3QT0GazsejZIiUvFw8XBT6ZMyT6WTRLSAJlLpwmMsmjdrsjEgncLgCWSbQk2JWIIIJycKDToumeEwi7HCGbiPxhiP2zVhrBIJzJtKar9KW9VjHkWybBrPzcHNxSVqAW8aJepM25EBOWGbPqarcn8ulAUiBmOZYJSLQ5iDR9B4SGRQv8SHazdvDk2yggD6MQdI9hVK90i+CQAA) format("woff2"); }
-:root { --ink: #14171a; --inv: #fff; --soft: #58626d; --panel: #fafbfc; --pop: #fff; --card: #eef0f3; --main: #f4f5f7; --dock: #e4e7eb; --line: #dde1e6; --land: #e9e6df; --blue: #2f6fed; --stage: transparent; --warn: #9a5b00; }
-:root.night { --ink: #dfe3e7; --inv: #14171a; --soft: #9aa4ae; --panel: #15181b; --pop: #22272c; --card: #22272c; --main: #1a1d21; --dock: #0d0f11; --line: #343b42; --land: #24282d; --blue: #6c9cf5; --stage: #3d4751; --warn: #f0a83a; }
+:root { --ink: #14171a; --inv: #fff; --soft: #58626d; --panel: #fafbfc; --pop: #fff; --card: #eef0f3; --main: #f4f5f7; --dock: #e4e7eb; --line: #dde1e6; --land: #e9e6df; --blue: #2f6fed; --stage: transparent; --warn: #9a5b00; --good: #187a43; }
+:root.night { --ink: #dfe3e7; --inv: #14171a; --soft: #9aa4ae; --panel: #15181b; --pop: #22272c; --card: #22272c; --main: #1a1d21; --dock: #0d0f11; --line: #343b42; --land: #24282d; --blue: #6c9cf5; --stage: #3d4751; --warn: #f0a83a; --good: #57c98a; }
 /* Ecrit pour Safari iOS 12 : pas de flex-gap, clamp, inset, aspect-ratio ni ?. */
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; overflow: hidden; background: var(--dock); }
@@ -760,7 +760,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 #dev { display: block; font-size: 22px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .app { width: 72px; height: 72px; border-radius: 18px; margin: 0 10px; color: #fff; flex: none; position: relative; }
 .app svg { width: 38px; height: 38px; display: block; margin: 0 auto; fill: currentColor; }
-#a-map { background: #1f9d55; } #a-music { background: #d6304a; }
+#a-map { background: #1f9d55; } #a-music { background: #d6304a; } #a-fuel { background: #b86a00; }
 .app.on::after { content: ""; position: absolute; left: 24px; right: 24px; bottom: -8px; height: 4px; border-radius: 2px; background: var(--ink); }
 .center { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 2; background: var(--main); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px; text-align: center; }
 .center h1 { font-size: 40px; font-weight: 600; }
@@ -810,21 +810,42 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 }
 #brand { position: absolute; left: 18px; top: 11px; z-index: 1; font: 500 24px/1.2 Marque, sans-serif; letter-spacing: -.02em; pointer-events: none; }
 [data-view=music] #player { padding-top: 56px; }
+/* Carburant : la liste prend la place de la voiture, la carte montre les prix */
+#fuel { position: absolute; left: 0; top: 44px; bottom: 296px; width: 348px; display: none; flex-direction: column; }
+body.fuel #fuel { display: flex; } body.fuel #car { display: none; }
+.hs { display: flex; overflow-x: scroll; -webkit-overflow-scrolling: touch; flex: none; padding: 0 12px; } .hs::-webkit-scrollbar { display: none; }
+#fk button { flex: none; height: 48px; padding: 0 16px; margin-right: 8px; border-radius: 24px; background: var(--card); font-size: 18px; font-weight: 500; }
+#fk button.on { background: var(--ink); color: var(--inv); }
+#fs { display: flex; flex: none; margin: 10px 12px 4px; background: var(--card); border-radius: 14px; padding: 4px; }
+#fs button { flex: 1; height: 42px; border-radius: 11px; font-size: 17px; font-weight: 500; color: var(--soft); } #fs button.on { background: var(--pop); color: var(--ink); }
+.night #fs button.on { background: var(--line); }
+.vs { flex: 1; min-height: 0; overflow-y: scroll; -webkit-overflow-scrolling: touch; padding: 0 12px; font-size: 18px; line-height: 1.35; color: var(--soft); }
+.vs > p { padding: 20px 8px; }
+.st { display: flex; align-items: center; width: 100%; min-height: 74px; padding: 9px 8px; text-align: left; color: var(--ink); border-radius: 14px; } .st + .st { margin-top: 2px; } .st.on { background: var(--card); } .st:active { opacity: .6; }
+.st b { flex: none; width: 88px; font-size: 27px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.02em; } .st.best b { color: var(--good); }
+.st span { min-width: 0; flex: 1; } .st i { display: block; font-style: normal; font-size: 19px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .st small { display: block; font-size: 15px; line-height: 1.3; color: var(--soft); }
+.fp { position: absolute; left: 0; top: 0; -webkit-transform: translate(-50%, -100%); transform: translate(-50%, -100%); background: var(--pop); color: var(--ink); font: 600 18px/1 -apple-system, "Helvetica Neue", Arial, sans-serif; padding: 9px 11px; border-radius: 13px; white-space: nowrap; border: 2px solid var(--line); font-variant-numeric: tabular-nums; }
+.fp.best { background: var(--good); border-color: var(--good); color: var(--inv); } .fp.on { background: var(--ink); border-color: var(--ink); color: var(--inv); font-size: 22px; }
 #lt.mark { font: 500 64px/1.1 Marque, sans-serif; letter-spacing: -.02em; }
 #car3d { background: radial-gradient(ellipse 50% 46% at 50% 56%, var(--stage), transparent); }
-.night #a-map { background: #187a43; } .night #a-music { background: #a92539; } .night #cover, .night .pl i { opacity: .88; }
+.night #a-map { background: #187a43; } .night #a-music { background: #a92539; } .night #a-fuel { background: #925400; } .night #cover, .night .pl i { opacity: .88; }
 #dl, #dr { display: flex; align-items: center; } #dl .side0 { flex: none; }
 #wx { display: flex; align-items: center; margin-left: 22px; min-width: 0; } #wx svg { width: 40px; height: 40px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 #wx div { margin-left: 10px; min-width: 0; } #deg { display: block; font-size: 25px; font-weight: 600; line-height: 1.15; } #rain { display: block; font-size: 16px; line-height: 1.15; color: var(--soft); } #rain.wet { color: var(--blue); font-weight: 600; }
 #state { flex: 1; min-width: 0; } #theme { width: 60px; height: 60px; border-radius: 30px; flex: none; margin-left: 16px; } #theme:active { opacity: .6; } #theme svg { width: 30px; height: 30px; display: block; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-@media (orientation: portrait) { [data-view=map] #brand { top: auto; bottom: 348px; } #date { display: none; } #dock { padding: 0 20px; } }
-@media (max-width: 600px) { [data-view=map] #brand { display: none; } #dock { padding: 0 12px; } #rain, #state { display: none; } #state.off { display: block; } #state.off span { display: none; } #state.off strong { font-size: 14px; white-space: normal; } #dr { justify-content: flex-end; } #dl { flex: 2; } #wx { margin-left: 8px; } #wx div { margin-left: 4px; } #deg { font-size: 18px; } .app { margin: 0 3px; } #wx svg { width: 28px; height: 28px; } #time { font-size: 26px; } #theme { margin-left: 0; width: 48px; } }
+@media (orientation: portrait) { #fuel { top: auto; bottom: 96px; width: 344px; height: 290px; padding-top: 10px; } #fs { margin-top: 8px; } body.fuel #brand { display: none; } [data-view=map] #brand { top: auto; bottom: 348px; } #date { display: none; } #dock { padding: 0 20px; } }
+@media (max-width: 600px) { body.fuel #player, body.fuel #left { display: none !important; } body.fuel #main { bottom: 406px; } #fuel { width: 100%; height: 310px; } [data-view=map] #brand { display: none; } #dock { padding: 0 12px; } #rain, #state { display: none; } #state.off { display: block; } #state.off span { display: none; } #state.off strong { font-size: 14px; white-space: normal; } #dr { justify-content: flex-end; } #dl { flex: 2; } #wx { margin-left: 8px; } #wx div { margin-left: 4px; } #deg { font-size: 18px; } .app { margin: 0 3px; } #wx svg { width: 28px; height: 28px; } #time { font-size: 26px; } #theme { margin-left: 0; width: 48px; } }
 </style>
 </head>
 <body data-view="map">
 <div id="app">
   <div id="left"></div>
   <div id="brand">Marco</div>
+  <div id="fuel">
+    <div id="fk" class="hs"></div>
+    <div id="fs"><button data-s="prix">Moins cher</button><button data-s="km">Plus près</button></div>
+    <div id="fl" class="vs"></div>
+  </div>
   <div id="car">
     <button id="sig"><i></i><b id="sigt">Pas de signal</b></button>
     <div id="speed"><div id="kmh">–</div><span id="unit">km/h</span></div>
@@ -864,6 +885,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
   <div id="dock">
     <div class="side" id="dl"><div class="side0"><div id="time">--:--</div><div id="date"></div></div><div id="wx" class="hide"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="wxi" d=""/></svg><div><b id="deg"></b><span id="rain"></span></div></div></div>
     <button class="app" id="a-map" aria-label="Carte"><svg viewBox="0 0 24 24"><path d="M21 3L3 10.6v1.6l7.2 1.6L11.800 21h1.600z"/></svg></button>
+    <button class="app" id="a-fuel" aria-label="Carburant"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4 5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v7h1a2 2 0 0 1 2 2v3.500a1 1 0 0 0 2 0V10l-2.700-2.700 1.300-1.300L20.700 9c.2.2.3.500.3.800v7.700a2.900 2.900 0 0 1-5.800 0V14H14v7H4zm2 0v5h6V5z"/></svg></button>
     <button class="app" id="a-music" aria-label="Musique"><svg viewBox="0 0 24 24"><path d="M9 4v10.600A3.500 3.500 0 1 0 11 17.700V8h7V4z"/></svg></button>
     <div class="side" id="dr"><button id="state"><span id="from">Le son sort de</span><strong id="dev">…</strong></button><button id="theme" aria-label="Passer en mode jour ou nuit"><svg viewBox="0 0 24 24"><path id="thi" d=""/></svg></button></div>
   </div>
@@ -1270,7 +1292,7 @@ function Car3D(canvas, model) {
     var last = null; try { last = JSON.parse(get('pos')); } catch (e) {}
     map = L.map('map', { zoomControl: false, fadeAnimation: false, attributionControl: false });
     L.control.attribution({ prefix: false }).addTo(map);
-    tiles = new Tiles('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, keepBuffer: 1, crossOrigin: 'anonymous', attribution: '© OpenStreetMap, météo Open-Meteo' }).addTo(map);
+    tiles = new Tiles('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, keepBuffer: 1, crossOrigin: 'anonymous', attribution: '© OpenStreetMap, météo Open-Meteo, prix data.economie.gouv.fr' }).addTo(map);
     if (last) { map.setView(last, 16); } else { map.setView([46.6, 2.4], 6); }
     map.on('zoomstart viewreset', function () { glide(0); });
     map.on('dragstart', function () { follow = false; $('center').classList.remove('on'); });
@@ -1444,7 +1466,7 @@ function Car3D(canvas, model) {
     var est = good ? estimate(ll, (p.timestamp || now) / 1000) : null, real = sharp && typeof c.speed === 'number' && c.speed >= 0;
     if (!good) { track = []; }
     var sp = real ? c.speed : est ? est.s : null, head = typeof c.heading === 'number' && c.heading >= 0 ? c.heading : est ? est.h : null;
-    spot = ll; set('pos', JSON.stringify(ll)); if (first) { theme(); weather(); }
+    spot = ll; set('pos', JSON.stringify(ll)); if (first) { theme(); weather(); setTimeout(loadFuel, 0); }
     if (!me) {
       halo = L.circle(ll, { radius: c.accuracy, stroke: false, fillColor: '#2f6fed', fillOpacity: .14, interactive: false }).addTo(map);
       me = L.marker(ll, { interactive: false, icon: L.divIcon({ className: '', iconSize: [48, 48], iconAnchor: [24, 24],
@@ -1474,13 +1496,114 @@ function Car3D(canvas, model) {
   $('zin').onclick = function () { map.zoomIn(); };
   $('zout').onclick = function () { map.zoomOut(); };
 
+  // --- Carburant : prix officiels (data.economie.gouv.fr), enseignes d'OpenStreetMap. La position envoyee est arrondie a 1 km environ
+  var FUELS = [['e10', 'SP95-E10'], ['sp98', 'SP98'], ['gazole', 'Gazole'], ['e85', 'E85'], ['sp95', 'SP95'], ['gplc', 'GPL']];
+  var fuel = get('fuel') || 'e10', fsort = get('fsort') || 'prix', stations = null, fAt = 0, fPos = null, fBusy = false, fSel = null, fLayer = null, fFit = false, refit = false, brands = {};
+  try { brands = JSON.parse(get('brands')) || {}; } catch (e) {}
+  function inFuel() { return document.body.classList.contains('fuel'); }
+  function kmTo(s) { var p = place(); return p ? L.latLng(p).distanceTo(s.ll) / 1000 : 0; }
+  function euro(v, n) { return v.toFixed(n).replace('.', ','); }
+  function age(t) { // heure locale francaise, malgre le +00:00 du fichier
+    var d = new Date(), a = /^(\d+)-(\d+)-(\d+)/.exec(t || ''); if (!a) { return ''; }
+    var n = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(+a[1], a[2] - 1, +a[3])) / 864e5);
+    return n <= 0 ? "aujourd'hui" : n === 1 ? 'hier' : 'il y a ' + n + ' j';
+  }
+  function days(t) { return (Date.now() - new Date(t).getTime()) / 864e5; }
+  function choice() {
+    var l = (stations || []).filter(function (s) { return s.p[fuel] && days(s.m[fuel]) < 30; });
+    l.forEach(function (s) { s.km = kmTo(s); });
+    var near = l.filter(function (s) { return s.km <= 10; }); if (near.length >= 5) { l = near; }
+    return l.sort(function (a, b) { return fsort === 'km' ? a.km - b.km : a.p[fuel] - b.p[fuel] || a.km - b.km; }).slice(0, 30);
+  }
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) { e.className = cls; } if (txt) { e.textContent = txt; } return e; }
+  function fuelNote(t) { $('fl').textContent = ''; $('fl').appendChild(el('p', '', t)); }
+  function drawFuel() {
+    if (!inFuel()) { return; }
+    [].forEach.call($('fk').children, function (b) { b.classList[b.getAttribute('data-f') === fuel ? 'add' : 'remove']('on'); });
+    [].forEach.call($('fs').children, function (b) { b.classList[b.getAttribute('data-s') === fsort ? 'add' : 'remove']('on'); });
+    if (fLayer) { fLayer.clearLayers(); }
+    if (!stations) { return; }
+    var l = choice(), top = $('fl').scrollTop, low = Math.min.apply(null, l.map(function (s) { return s.p[fuel]; }));
+    if (!l.length) { fuelNote('Aucun prix récent pour ce carburant dans les 25 km.'); return; }
+    $('fl').textContent = '';
+    l.forEach(function (s) {
+      var best = s.p[fuel] === low, b = el('button', 'st' + (best ? ' best' : '') + (s.id === fSel ? ' on' : '')), t = el('span'), name = brands[s.id] || s.ville;
+      b.appendChild(el('b', '', euro(s.p[fuel], 3)));
+      t.appendChild(el('i', '', name));
+      t.appendChild(el('small', '', euro(s.km, s.km < 10 ? 1 : 0) + ' km' + (brands[s.id] ? ', ' + s.ville : '')));
+      t.appendChild(el('small', '', s.id === fSel ? s.adr + (s.h24 ? ', 24 h/24' : '') : 'Prix : ' + age(s.m[fuel])));
+      b.appendChild(t); b.onclick = function () { pick(s); }; $('fl').appendChild(b);
+      if (fLayer) {
+        L.marker(s.ll, { icon: L.divIcon({ className: '', iconSize: [0, 0], html: '<div class="fp' + (s.id === fSel ? ' on' : best ? ' best' : '') + '">' + euro(s.p[fuel], 2) + '</div>' }), zIndexOffset: s.id === fSel ? 2000 : best ? 1000 : 0 }).on('click', function () { pick(s); }).addTo(fLayer);
+      }
+    });
+    $('fl').scrollTop = top;
+    if (fFit && map) { fFit = false; glide(0); var z = l.slice(0, 5).map(function (s) { return s.ll; }), p = place(); if (p) { z.push(p); } map.fitBounds(z, { paddingTopLeft: [60, 80], paddingBottomRight: [100, 40], maxZoom: 15, animate: false }); }
+  }
+  function pick(s) { fSel = fSel === s.id ? null : s.id; drawFuel(); if (fSel) { free(); glide(0); map.setView(s.ll, Math.max(map.getZoom(), 14), { animate: false }); } }
+  function free() { follow = false; $('center').classList.remove('on'); }
+  function loadFuel() {
+    if (!inFuel() || document.hidden) { return; }
+    var p = place(); if (!p) { fuelNote("J'attends ta position pour chercher les stations."); return; }
+    if (demo) { if (!stations) { demoFuel(p); } drawFuel(); return; }
+    var far = fPos && L.latLng(p).distanceTo(fPos) > 2000;
+    if (fBusy || (stations && !far && Date.now() - fAt < 900000)) { return; }
+    fBusy = true; if (!stations) { fuelNote('Recherche des stations…'); }
+    var pt = "geom'POINT(" + p[1].toFixed(2) + ' ' + p[0].toFixed(2) + ")'", cols = ['id', 'geom', 'adresse', 'ville', 'horaires_automate_24_24'];
+    FUELS.forEach(function (x) { cols.push(x[0] + '_prix', x[0] + '_maj'); });
+    timed(fetch('https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/prix-des-carburants-en-france-flux-instantane-v2/records?limit=100&' +
+      form({ select: cols.join(','), where: 'within_distance(geom, ' + pt + ', 25km)', order_by: 'distance(geom, ' + pt + ')' }))).then(function (r) { if (!r.ok) { throw new Error('carburant'); } return r.json(); }).then(function (j) {
+      fBusy = false; if (demo) { return; }
+      stations = (j.results || []).filter(function (s) { return s.geom; }).map(function (s) {
+        var o = { id: String(s.id), ll: [s.geom.lat, s.geom.lon], ville: tidy(s.ville), adr: tidy(s.adresse), h24: s.horaires_automate_24_24 === 'Oui', p: {}, m: {} };
+        FUELS.forEach(function (x) { o.p[x[0]] = s[x[0] + '_prix']; o.m[x[0]] = s[x[0] + '_maj']; }); return o;
+      });
+      fAt = Date.now(); fPos = p; drawFuel(); names(p);
+    }).catch(function () { fBusy = false; if (!stations) { fuelNote('Prix indisponibles. Vérifie la connexion, puis touche Carburant pour réessayer.'); } });
+  }
+  function tidy(t) { t = (t || '').trim(); return t && t === t.toUpperCase() ? t.toLowerCase().replace(/(^|[\s'-])([a-zà-ÿ])/g, function (m, a, b) { return a + b.toUpperCase(); }).replace(/([\s-])(D|L)'/g, function (m, a, b) { return a + b.toLowerCase() + "'"; }) : t; }
+  // Le fichier de l'Etat ne donne pas l'enseigne : on la prend dans OpenStreetMap, une fois par station
+  function names(p) {
+    var need = stations.filter(function (s) { return !(s.id in brands); }); if (!need.length) { return; }
+    var far = Math.min(25000, Math.round(Math.max.apply(null, need.map(function (s) { return L.latLng(p).distanceTo(s.ll); })) + 500));
+    timed(fetch('https://overpass-api.de/api/interpreter', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: form({ data: '[out:json][timeout:9];nwr[amenity=fuel](around:' + far + ',' + p[0].toFixed(2) + ',' + p[1].toFixed(2) + ');out center tags;' }) })).then(function (r) { if (!r.ok) { throw new Error('noms'); } return r.json(); }).then(function (j) {
+      var o = (j.elements || []).map(function (e) { var c = e.center || e, t = e.tags || {}; return { n: t.brand || t.name || t.operator, r: (t['ref:FR:prix-carburants'] || '').split(/\s*;\s*/), ll: [c.lat, c.lon] }; }).filter(function (e) { return e.n; });
+      need.forEach(function (s) {
+        var hit = o.filter(function (e) { return e.r.indexOf(s.id) >= 0; })[0], d = 150;
+        if (!hit) { o.forEach(function (e) { var k = L.latLng(e.ll).distanceTo(s.ll); if (k < d) { d = k; hit = e; } }); }
+        brands[s.id] = hit ? hit.n : '';
+      });
+      var ks = Object.keys(brands); ks.slice(0, Math.max(0, ks.length - 800)).forEach(function (k) { delete brands[k]; });
+      set('brands', JSON.stringify(brands)); drawFuel();
+    }).catch(function () {});
+  }
+  function demoFuel(p) {
+    stations = [['Station du Parc', 1.789, .012, .018], ['Relais Ouest', 1.829, -.008, -.02], ['Station Centrale', 1.899, .004, .006], ['Garage du Pont', 1.859, -.014, .01], ['Relais Nord', 1.809, .022, -.006], ['Station Express', 1.939, .002, -.009]].map(function (x, i) {
+      var o = { id: 'demo' + i, ll: [p[0] + x[2], p[1] + x[3]], ville: 'Ville démo', adr: (i + 1) + ' rue de la Démo', h24: i % 2 === 0, p: {}, m: {} }; brands[o.id] = x[0];
+      FUELS.forEach(function (y, k) { o.p[y[0]] = Math.round((x[1] + [0, .1, .12, -.95, .04, -.85][k]) * 1000) / 1000; o.m[y[0]] = new Date().toISOString(); }); return o;
+    });
+  }
+  FUELS.forEach(function (x) { var b = el('button', '', x[1]); b.setAttribute('data-f', x[0]); b.onclick = function () { fuel = x[0]; set('fuel', fuel); fSel = null; $('fl').scrollTop = 0; fFit = true; free(); drawFuel(); }; $('fk').appendChild(b); });
+  [].forEach.call($('fs').children, function (b) { b.onclick = function () { fsort = b.getAttribute('data-s'); set('fsort', fsort); fSel = null; $('fl').scrollTop = 0; fFit = true; free(); drawFuel(); }; });
+  setInterval(function () { if (inFuel()) { loadFuel(); if (!fSel) { drawFuel(); } } }, 15000);
+
   // --- Barre d'applis : pour en ajouter une, un bouton .app et une vue .view
   var view = null;
-  function open(v) {
-    view = v; document.body.setAttribute('data-view', v); set('view', v);
-    ['map', 'music'].forEach(function (x) { $('a-' + x).classList[x === v ? 'add' : 'remove']('on'); });
-    if (v === 'map') { if (car) { car.draw(); } initMap(); if (follow && spot) { map.setView(spot, map.getZoom()); } } else { playlists(); }
+  function open(v) { // Carburant est la vue Carte, avec la liste a la place de la voiture
+    var f = v === 'fuel', was = inFuel(); view = f ? 'map' : v;
+    document.body.setAttribute('data-view', view); document.body.classList[f ? 'add' : 'remove']('fuel'); set('view', v);
+    ['map', 'fuel', 'music'].forEach(function (x) { $('a-' + x).classList[x === v ? 'add' : 'remove']('on'); });
+    if (was && !f) { follow = refit = true; $('center').classList.add('on'); }
+    if (view !== 'map') { playlists(); return; }
+    initMap();
+    if (f) {
+      if (!fLayer) { fLayer = L.layerGroup(); } fLayer.addTo(map); free(); fFit = true; if (!was) { fSel = null; } loadFuel(); drawFuel(); return;
+    }
+    if (fLayer) { fLayer.remove(); }
+    if (car) { car.draw(); } if (follow && spot) { map.setView(spot, refit ? 16 : map.getZoom()); } refit = false;
   }
+  $('a-fuel').onclick = function () { open('fuel'); };
   $('a-map').onclick = function () { open('map'); };
   $('a-music').onclick = function () { open('music'); };
 
@@ -1489,7 +1612,7 @@ function Car3D(canvas, model) {
   $('here').onclick = function () { show('inst', false); adopt(key); };
 
   document.addEventListener('touchmove', function (e) {
-    if (!$('plist').contains(e.target)) { e.preventDefault(); }
+    if (!$('plist').contains(e.target) && !$('fl').contains(e.target) && !$('fk').contains(e.target)) { e.preventDefault(); }
   }, { passive: false });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { clock(); poll(0); theme(); sky(); weather(); relay(); if (map) { locate(); } } });
 
@@ -1544,7 +1667,7 @@ function Car3D(canvas, model) {
       item: { uri: 'demo' + dt.i, name: t[0], duration_ms: t[2] * 1000, artists: [{ name: t[1] }] } });
   }
   function startDemo() {
-    demo = true; if (ws) { ws.onclose = null; ws.close(); ws = null; } show('login', false); show('demo', true); trip = { m: 0, s: 0, t: 0 }; from = null; spot = null; follow = true;
+    demo = true; if (ws) { ws.onclose = null; ws.close(); ws = null; } show('login', false); show('demo', true); trip = { m: 0, s: 0, t: 0 }; from = null; spot = null; follow = true; stations = null; brands = {};
     if (watch !== null) { navigator.geolocation.clearWatch(watch); watch = null; }
     var a = 0, v = 0, n = 0, R = 420;
     function go() {
