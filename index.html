@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="944fbc5719">
+<meta name="version" content="7050b975af">
 <title>Marco</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
@@ -1278,7 +1278,7 @@ function Car3D(canvas, model) {
   }
   // --- GPS de l'iPhone : Traccar Client envoie sa position chaque seconde au relais (dossier relais/), qui la pousse ici.
   // Des qu'il se tait, on revient a la position estimee par l'iPad
-  var RELAY = '', phoneAt = 0, phoneT = 0, ws = null, wsAt = 0, wsWait = 1000, wsT = null;
+  var RELAY = 'marco-relais.jonathan-guelou.workers.dev', phoneAt = 0, phoneT = 0, ws = null, wsAt = 0, wsWait = 1000, wsT = null;
   function phone() { return Date.now() - phoneAt < 6000; }
   function relayKey(make) {
     var k = get('relay'), a, i;
