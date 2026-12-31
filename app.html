@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="c79c253bdf">
+<meta name="version" content="8f98f11bea">
 <title>Marco</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
@@ -744,12 +744,18 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 #speed span { font-size: 20px; color: var(--soft); }
 #gps { display: inline-block; background: var(--ink); color: var(--inv); font-size: 20px; line-height: 1.3; padding: 14px 20px; border-radius: 18px; }
 #mhead { display: flex; align-items: center; justify-content: space-between; padding: 22px 28px 10px; flex: none; }
-#mhead h2 { font-size: 30px; font-weight: 600; white-space: nowrap; }
+#mhead h2 { font-size: 30px; font-weight: 600; white-space: nowrap; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#mback { width: 60px; height: 60px; margin: -12px 8px -12px -16px; flex: none; } #mback:active { opacity: .6; } #mback svg { width: 38px; height: 38px; display: block; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.tr { display: block; width: 100%; min-height: 72px; padding: 11px 12px; text-align: left; color: var(--ink); border-radius: 14px; } .tr:active { opacity: .6; } .tr.on { background: var(--card); } .tr.on b { color: var(--good); }
+.tr b { display: block; font-size: 22px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tr small { display: block; font-size: 17px; line-height: 1.35; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#all { display: block; height: 64px; padding: 0 30px; margin: 4px 12px 12px; border-radius: 32px; background: var(--ink); color: var(--inv); font-size: 21px; font-weight: 600; } #all:active { opacity: .6; }
+#tracks p { padding: 8px 12px 18px; line-height: 1.4; }
 #link { font-size: 18px; font-weight: 500; background: var(--dock); border-radius: 22px; padding: 12px 18px; margin-left: 12px; white-space: nowrap; }
 #demo { display: inline-block; pointer-events: auto; background: #d98a00; color: #101214; font-size: 18px; font-weight: 600; padding: 13px 20px; border-radius: 18px; margin-right: 8px; }
-#plist { flex: 1; min-height: 0; overflow-y: scroll; -webkit-overflow-scrolling: touch; padding: 0 16px 16px; font-size: 22px; color: var(--soft); }
+#plist, #tracks { flex: 1; min-height: 0; overflow-y: scroll; -webkit-overflow-scrolling: touch; padding: 0 16px 16px; font-size: 22px; color: var(--soft); }
 .pl { display: flex; align-items: center; width: 100%; padding: 10px 12px; text-align: left; font-size: 24px; color: var(--ink); }
 .pl i { width: 72px; height: 72px; border-radius: 10px; background: var(--line) center / cover no-repeat; margin-right: 20px; flex: none; }
+#liked i { background: #d6304a; color: #fff; display: flex; align-items: center; justify-content: center; } #liked svg { width: 40px; height: 40px; fill: currentColor; }
 .pl b { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #dock { background: var(--dock); display: flex; align-items: center; padding: 0 28px; }
 .side { flex: 1; min-width: 0; }
@@ -886,8 +892,8 @@ body.fuel #fuel { display: flex; } body.fuel #car, body.fuel #player { display: 
         <button class="mb" id="zout" aria-label="Dézoomer"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
       </div>
     </div>
-    <div class="view" id="v-music"><div id="mhead"><h2>Mes playlists</h2><button id="link">Connecter un iPad</button></div><div id="plist"></div></div>
-    <div class="view" id="v-set"><h2>Réglages</h2><div class="row"><span>Version de Marco</span><strong id="ver">1.32</strong></div>
+    <div class="view" id="v-music"><div id="mhead"><button id="mback" class="hide" aria-label="Retour aux playlists"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="mt">Mes playlists</h2><button id="link">Connecter un iPad</button></div><div id="plist"></div><div id="tracks" class="hide"></div></div>
+    <div class="view" id="v-set"><h2>Réglages</h2><div class="row"><span>Version de Marco</span><strong id="ver">1.33</strong></div>
       <div class="row"><span id="upd">Mise à jour</span><button id="check">Vérifier</button></div></div>
   </div>
   <div id="dock">
@@ -1059,7 +1065,7 @@ function Car3D(canvas, model) {
   var CLIENT_ID = 'aba29eb333134cb09e7f2ecf2ba7571a';
   // Doit etre identique, au caractere pres, a la Redirect URI declaree chez Spotify
   var REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
-  var SCOPES = 'user-read-playback-state user-modify-playback-state playlist-read-private playlist-read-collaborative';
+  var SCOPES = 'user-read-playback-state user-modify-playback-state playlist-read-private playlist-read-collaborative user-library-read';
   var API = 'https://api.spotify.com/v1';
   var OPEN = 'Ouvre Spotify sur ton téléphone, lance un morceau, puis réessaie.';
 
@@ -1191,7 +1197,7 @@ function Car3D(canvas, model) {
       $('artist').textContent = it.artists ? it.artists.map(function (a) { return a.name; }).join(', ') : (it.show ? it.show.name : '');
       pic($('cover'), it.album ? it.album.images : it.images, 300);
     }
-    icon(); bar();
+    icon(); bar(); mark();
   }
   var pollT;
   function poll(ms) { clearTimeout(pollT); pollT = setTimeout(tick, ms); }
@@ -1250,20 +1256,73 @@ function Car3D(canvas, model) {
 
   // --- Playlists
   var loaded = false;
+  // Toucher une playlist l'ouvre ; toucher un morceau le lance, et la suite de la playlist s'enchaine.
+  // Les titres likes ne sont pas une playlist pour Spotify : adresse de lecture a part, et leur liste demande user-library-read
+  // (accorde aux connexions faites a partir de la 1.33). list = playlist ouverte, null sur la page des playlists
+  var list = null;
+  function context(p) {
+    return p.liked ? api('GET', '/me').then(function (u) { return 'spotify:user:' + encodeURIComponent(u.id) + ':collection'; }) : Promise.resolve(p.uri);
+  }
+  function start(p, n) { // n : rang du morceau touche, ou rien pour lancer depuis le debut
+    var o = list, t = o ? o.uris : [];
+    return device().then(function (q) {
+      return context(p).then(function (c) {
+        var body = { context_uri: c }; if (n !== undefined) { body.offset = { uri: t[n] }; }
+        return api('PUT', '/me/player/play' + q, body);
+      }).catch(function (e) { // contexte refuse : on envoie les morceaux eux-memes
+        if ([400, 403, 404].indexOf(e.status) < 0 || e.reason === 'PREMIUM_REQUIRED' || !t.length) { throw e; }
+        return api('PUT', '/me/player/play' + q, { uris: t.slice(n || 0, (n || 0) + 100) });
+      });
+    });
+  }
+  function mark() { if (list) { [].forEach.call($('tracks').querySelectorAll('.tr'), function (b) { b.classList[b.getAttribute('data-u') === uri ? 'add' : 'remove']('on'); }); } }
+  function closeList() { list = null; $('mt').textContent = 'Mes playlists'; show('mback', false); show('tracks', false); show('plist', true); show('link', !IPAD); }
+  function openList(p) {
+    list = { p: p, uris: [], next: 0, busy: false }; $('mt').textContent = p.name; show('mback', true); show('plist', false); show('tracks', true); show('link', false);
+    var t = $('tracks'), a = document.createElement('button'), s = document.createElement('p'); t.textContent = ''; t.scrollTop = 0;
+    a.id = 'all'; a.textContent = 'Tout lire'; a.onclick = function () { act(function () { return start(p); }); };
+    s.id = 'tnote'; t.appendChild(a); t.appendChild(s); more();
+  }
+  function more() { // 50 morceaux a la fois, la suite arrive en faisant defiler
+    var o = list; if (!o || o.busy || o.next === null) { return; } o.busy = true;
+    var s = $('tnote'); s.textContent = 'Chargement…';
+    api('GET', (o.p.liked ? '/me/tracks' : '/playlists/' + o.p.id + '/items') + '?limit=50&offset=' + o.next).then(function (r) {
+      if (o !== list) { return; }
+      var l = (r && r.items) || []; o.next = r && r.next && l.length ? o.next + l.length : null; o.busy = false;
+      l.forEach(function (x) {
+        var m = x && (x.item || x.track); if (!m || !m.uri) { return; }
+        var n = o.uris.push(m.uri) - 1, b = document.createElement('button'), c = document.createElement('b'), d = document.createElement('small');
+        b.className = 'tr'; b.setAttribute('data-u', m.uri); c.textContent = m.name; d.textContent = m.artists ? m.artists.map(function (y) { return y.name; }).join(', ') : (m.show ? m.show.name : '');
+        b.appendChild(c); b.appendChild(d); b.onclick = function () { act(function () { return start(o.p, n); }); };
+        $('tracks').insertBefore(b, s);
+      });
+      s.textContent = o.uris.length ? '' : 'Aucun morceau ici.'; mark();
+    }).catch(function (e) {
+      if (o !== list) { return; } o.busy = false;
+      if (e.status === 403 && o.p.liked) {
+        s.textContent = "Pour voir la liste, il faut reconnecter Spotify une fois : c'est une autorisation en plus. « Tout lire » marche déjà sans.";
+        var b = document.createElement('button'); b.id = 'relog'; b.className = 'big'; b.textContent = 'Reconnecter Spotify'; o.next = null;
+        b.onclick = function () { askLogin('Reconnecte Spotify pour voir tes titres likés.'); }; $('tracks').appendChild(b);
+      } else if (e.status === 403 || e.status === 404) { o.next = null; s.textContent = 'Spotify ne donne pas la liste de cette playlist. « Tout lire » marche quand même.'; }
+      else { s.textContent = 'Morceaux indisponibles. Fais défiler pour réessayer, ou reviens en arrière.'; explain(e); }
+    });
+  }
+  $('tracks').addEventListener('scroll', function () { if (this.scrollTop + this.clientHeight > this.scrollHeight - 500) { more(); } });
+  $('mback').onclick = function () { closeList(); };
   function playlists() {
     if (loaded || (!demo && !get('refresh'))) { return; }
     loaded = true; $('plist').textContent = 'Chargement…';
     api('GET', '/me/playlists?limit=50').then(function (r) {
       $('plist').textContent = '';
       var l = ((r && r.items) || []).filter(function (p) { return p; });
-      if (!l.length) { $('plist').textContent = 'Aucune playlist sur ce compte.'; }
+      var k = document.createElement('button'); k.className = 'pl'; k.id = 'liked';
+      k.innerHTML = '<i><svg viewBox="0 0 24 24"><path d="M12 20.500C6 16 3 12.800 3 9.200A4.700 4.700 0 0 1 7.700 4.500c1.700 0 3.300.9 4.300 2.300 1-1.400 2.600-2.300 4.300-2.300A4.700 4.700 0 0 1 21 9.200c0 3.600-3 6.800-9 11.300z"/></svg></i><b>Titres likés</b>';
+      k.onclick = function () { openList({ name: 'Titres likés', liked: true }); }; $('plist').appendChild(k);
       l.forEach(function (p) {
         var b = document.createElement('button'), i = document.createElement('i'), t = document.createElement('b');
         b.className = 'pl'; pic(i, p.images, 80); t.textContent = p.name;
         b.appendChild(i); b.appendChild(t);
-        b.onclick = function () {
-          act(function () { return device().then(function (q) { return api('PUT', '/me/player/play' + q, { context_uri: p.uri }); }); });
-        };
+        b.onclick = function () { openList(p); };
         $('plist').appendChild(b);
       });
     }).catch(function (e) { loaded = false; $('plist').textContent = 'Playlists indisponibles. Touche Musique pour réessayer.'; explain(e); });
@@ -1625,14 +1684,14 @@ function Car3D(canvas, model) {
   $('a-set').onclick = function () { open('set'); };
   $('a-fuel').onclick = function () { open('fuel'); };
   $('a-map').onclick = function () { open('map'); };
-  $('a-music').onclick = function () { open('music'); };
+  $('a-music').onclick = function () { if (list && view === 'music') { closeList(); } open('music'); };
 
   $('go').onclick = function () { login(false); };
   $('pair').onclick = function () { login(true); };
   $('here').onclick = function () { show('inst', false); adopt(key); };
 
   document.addEventListener('touchmove', function (e) {
-    if (!$('plist').contains(e.target) && !$('fl').contains(e.target) && !$('fk').contains(e.target)) { e.preventDefault(); }
+    if (!$('plist').contains(e.target) && !$('tracks').contains(e.target) && !$('fl').contains(e.target) && !$('fk').contains(e.target)) { e.preventDefault(); }
   }, { passive: false });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { clock(); poll(0); theme(); sky(); weather(); relay(); version(); if (map) { locate(); } } });
 
@@ -1661,7 +1720,7 @@ function Car3D(canvas, model) {
           if (!got) { next(i + 1); return; }
           if (got.data.indexOf(REDIRECT + '#k=') !== 0) { done("Ce n'est pas le bon code. Prends celui affiché sur le téléphone après la connexion."); return; }
           adopt(decodeURIComponent(got.data.slice(REDIRECT.length + 3)));
-          token().then(function () { done('iPad connecté à Spotify.'); show('login', false); loaded = false; if (view === 'music') { playlists(); } },
+          token().then(function () { done('iPad connecté à Spotify.'); show('login', false); loaded = false; closeList(); if (view === 'music') { playlists(); } },
             function (e) { done(e.denied ? 'Ce code a déjà servi. Refais-en un sur le téléphone.' : 'Pas de réseau. Réessaie.'); if (!e.denied) { set('refresh', null); } });
         }, 60);
       })(0);
@@ -1680,8 +1739,9 @@ function Car3D(canvas, model) {
     if (dt.on && Date.now() - dt.at > DT[dt.i][2] * 1000) { dt.i = (dt.i + 1) % n; dt.at = Date.now(); }
     if (/pause/.test(path)) { dt.p = Date.now() - dt.at; dt.on = false; }
     else if (/next|previous/.test(path)) { dt.i = (dt.i + (/next/.test(path) ? 1 : n - 1)) % n; dt.at = Date.now(); dt.p = 0; }
-    else if (/play(\?|$)/.test(path)) { if (body) { dt.i = (dt.i + 1) % n; dt.p = 0; } dt.at = Date.now() - dt.p; dt.on = true; }
-    else if (/playlists/.test(path)) { return Promise.resolve({ items: ['Road trip', 'Matin tranquille', 'Années 80', 'Autoroute'].map(function (x, i) { return { name: x, uri: 'demo' + i }; }) }); }
+    else if (/play(\?|$)/.test(path)) { if (body) { dt.i = body.offset ? +body.offset.uri.slice(4) : (dt.i + 1) % n; dt.p = 0; } dt.at = Date.now() - dt.p; dt.on = true; }
+    else if (/playlists/.test(path)) { return Promise.resolve({ items: ['Road trip', 'Matin tranquille', 'Années 80', 'Autoroute'].map(function (x, i) { return { name: x, id: 'demo' + i, uri: 'demo' + i }; }) }); }
+    else if (/items|me\/tracks/.test(path)) { return Promise.resolve({ items: DT.map(function (x, i) { return { item: { uri: 'demo' + i, name: x[0], artists: [{ name: x[1] }] } }; }) }); }
     var t = DT[dt.i];
     return Promise.resolve({ is_playing: dt.on, progress_ms: dt.on ? Date.now() - dt.at : dt.p, device: { name: 'Téléphone (démo)', is_active: true },
       item: { uri: 'demo' + dt.i, name: t[0], duration_ms: t[2] * 1000, artists: [{ name: t[1] }] } });
@@ -1727,7 +1787,7 @@ function Car3D(canvas, model) {
   // Nouvelle version en ligne : cherchee a l'ouverture, a chaque retour dans l'appli et chaque minute, jamais en roulant.
   // L'appli la telecharge en entier et la range avant de repartir : le lanceur n'a plus qu'a l'ouvrir, meme si le reseau est lent.
   // L'adresse change a chaque fois, car iOS 12 peut ressortir l'ancienne page de sa memoire sur un simple rechargement
-  var busy = false;
+  var pulling = false; // surtout pas « busy », deja pris par les boutons de musique
   function news(t) { $('upd').textContent = t; }
   function pull(u, ms) {
     return new Promise(function (ok, no) {
@@ -1739,19 +1799,19 @@ function Car3D(canvas, model) {
   }
   function version(hand) {
     hand = hand === true;
-    if (demo || busy || document.hidden || (!hand && (Date.now() - seen < 20000 || parseInt($('kmh').textContent, 10) > 3))) { return; }
-    checked = busy = true; seen = Date.now(); if (hand) { news('Vérification…'); }
+    if (demo || pulling || document.hidden || (!hand && (Date.now() - seen < 20000 || parseInt($('kmh').textContent, 10) > 3))) { return; }
+    checked = pulling = true; seen = Date.now(); if (hand) { news('Vérification…'); }
     var mine = document.querySelector('meta[name=version]').content, next;
     pull('version.txt', 15000).then(function (t) {
       next = t.trim(); if (!/^[0-9a-f]{10}$/.test(next)) { throw new Error('réponse inattendue'); }
       if (next === mine) { return null; }
       news('Nouvelle version, téléchargement…'); return pull('app.html', 90000);
     }).then(function (x) {
-      if (x === null) { busy = false; news('À jour, vérifié à ' + $('time').textContent); return; }
+      if (x === null) { pulling = false; news('À jour, vérifié à ' + $('time').textContent); return; }
       if (x.indexOf('<meta name="version" content="' + next + '"') < 0 || !/<\/html>\s*$/.test(x)) { throw new Error('version pas encore prête'); }
       try { localStorage.setItem('polo_appli', x); } catch (e) { try { localStorage.removeItem('polo_appli'); } catch (f) {} }
       toast('Nouvelle version de Marco, je recharge.'); setTimeout(function () { location.replace(location.pathname + '?m=' + next + '-' + Date.now()); }, 1200);
-    }).catch(function (e) { busy = checked = false; news('Échec : ' + e.message + '. Nouvel essai dans une minute.'); });
+    }).catch(function (e) { pulling = checked = false; news('Échec : ' + e.message + '. Nouvel essai dans une minute.'); });
   }
   $('check').onclick = function () { version(true); };
   setInterval(function () { version(); }, 60000);
