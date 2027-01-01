@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="da5530aa6b">
+<meta name="version" content="129dd6b061">
 <title>Marco</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
@@ -769,7 +769,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 #dev { display: block; font-size: 22px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .app { width: 72px; height: 72px; border-radius: 18px; margin: 0 10px; color: #fff; flex: none; position: relative; }
 .app svg { width: 38px; height: 38px; display: block; margin: 0 auto; fill: currentColor; }
-#a-map { background: #1f9d55; } #a-music { background: #d6304a; } #a-fuel { background: #7a3fd1; } #a-set { background: #5b6672; } #a-video { background: #0b7c8c; }
+#a-map { background: #1f9d55; } #a-music { background: #d6304a; } #a-fuel { background: #7a3fd1; } #a-set { background: #5b6672; }
 .app.on::after { content: ""; position: absolute; left: 24px; right: 24px; bottom: -8px; height: 4px; border-radius: 2px; background: var(--ink); }
 .center { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 2; background: var(--main); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px; text-align: center; }
 .center h1 { font-size: 40px; font-weight: 600; }
@@ -865,25 +865,10 @@ body.fuel #where, body.fuel #turn, body.fuel #trip, body.fuel #preview, body.reg
 .fgo { display: block; width: calc(100% - 16px); margin: 4px 8px 12px; height: 56px; border-radius: 28px; background: #1f5fe0; color: #fff; font-size: 20px; font-weight: 600; } .fgo:active { opacity: .6; }
 @media (max-width: 760px) { #trip { width: auto; right: 16px; padding-left: 18px; } #trip strong { font-size: 23px; } #trip span { font-size: 14px; } #trip button { width: 54px; height: 54px; margin-left: 5px; } #preview { flex-wrap: wrap; } .pv { flex: none; width: 100%; margin: 0 0 10px; } #preview button { flex: 1; height: 58px; } }
 @media (max-width: 600px) { #t-now { min-height: 0; padding: 10px 14px; } #t-icon { width: 58px; height: 58px; margin-right: 12px; } #t-dist { font-size: 32px; } #t-street { font-size: 18px; } #t-next { padding: 6px 14px; font-size: 16px; } #where { height: 56px; font-size: 19px; padding: 0 18px; } }
-/* Video : toute la largeur */
-#v-video { display: none; } [data-view=video] #v-video { display: block; } [data-view=video] #v-map, [data-view=video] #preview, [data-view=video] #trip, [data-view=video] #brand { display: none; }
-[data-view=video] #car, [data-view=video] #left, [data-view=video] #player { display: none !important; } [data-view=video] #main { left: 0; top: 0; bottom: 96px; }
-#vhome, #vplay { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; }
-#vh { display: flex; align-items: center; justify-content: space-between; padding: 18px 28px 12px; flex: none; } #vh h2 { font-size: 30px; font-weight: 600; margin-right: 20px; }
-.seg { display: flex; flex: 1; max-width: 420px; background: var(--card); border-radius: 18px; padding: 5px; } .seg button { flex: 1; height: 54px; border-radius: 14px; font-size: 20px; font-weight: 600; color: var(--soft); } .seg button.on { background: var(--pop); color: var(--ink); } .night .seg button.on { background: var(--line); }
-#vform { display: flex; padding: 0 28px 10px; flex: none; } #vok { flex: none; height: 64px; padding: 0 30px; margin-left: 10px; border-radius: 32px; background: var(--ink); color: var(--inv); font-size: 21px; font-weight: 600; } #vok:active, .vout:active, #vgo:active, .vr:active, #vback:active { opacity: .6; }
-#vres { flex: 1; min-height: 0; overflow-y: scroll; -webkit-overflow-scrolling: touch; padding: 0 16px 16px; font-size: 21px; line-height: 1.4; color: var(--soft); } #vres p { padding: 14px 12px 18px; }
-.vr { display: flex; align-items: center; width: 100%; padding: 8px 12px; text-align: left; color: var(--ink); } .vr i { width: 160px; height: 90px; border-radius: 12px; margin-right: 20px; flex: none; background: var(--line) center / cover no-repeat; display: flex; align-items: center; justify-content: center; } .vr svg { width: 38px; height: 38px; fill: var(--soft); }
-.vr span { flex: 1; min-width: 0; } .vr b { font-size: 22px; font-weight: 500; line-height: 1.25; max-height: 56px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } .vr small { display: block; font-size: 17px; margin-top: 4px; color: var(--soft); }
-.vout { display: inline-block; margin: 10px 12px; padding: 17px 28px; border-radius: 30px; background: var(--card); color: var(--ink); text-decoration: none; font-weight: 600; line-height: 1.2; } .vout.main { background: #1f5fe0; color: #fff; }
-#vplay { background: #000; } #vbar { display: flex; align-items: center; height: 60px; flex: none; background: var(--dock); padding-right: 16px; } #vback { width: 68px; height: 60px; flex: none; } #vback svg { width: 36px; height: 36px; display: block; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-#vt { flex: 1; min-width: 0; font-size: 21px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #vgo { flex: none; margin-left: 14px; padding: 11px 18px; border-radius: 22px; background: var(--card); color: var(--ink); text-decoration: none; font-size: 17px; font-weight: 500; }
-#vbox { position: relative; flex: 1; min-height: 0; } #vbox iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
 @media (orientation: portrait) { #state { display: none; } #dock .app { width: 64px; height: 64px; margin: 0 6px; } .app.on::after { left: 20px; right: 20px; } #time { font-size: 30px; } }
-@media (max-width: 600px) { #vh h2 { display: none; } #vh, #vform { padding-left: 14px; padding-right: 14px; } #vok { padding: 0 18px; font-size: 18px; } .vr i { width: 112px; height: 63px; margin-right: 14px; } .vr b { font-size: 18px; } }
 #lt.mark { font: 500 64px/1.1 Marque, sans-serif; letter-spacing: -.02em; }
 #car3d { background: radial-gradient(ellipse 50% 46% at 50% 56%, var(--stage), transparent); }
-.night #a-map { background: #187a43; } .night #a-music { background: #a92539; } .night #a-fuel { background: #6535ad; } .night #a-set { background: #47515b; } .night #a-video { background: #09616e; } .night #cover, .night .pl i { opacity: .88; }
+.night #a-map { background: #187a43; } .night #a-music { background: #a92539; } .night #a-fuel { background: #6535ad; } .night #a-set { background: #47515b; } .night #cover, .night .pl i { opacity: .88; }
 #dl, #dr { display: flex; align-items: center; } #dl .side0 { flex: none; margin-right: 7px; } #dl { min-width: -webkit-min-content; min-width: min-content; } #dr { justify-content: flex-end; } #dock .app { margin: 0 7px; }
 #wx { display: flex; align-items: center; margin: 0 auto; padding: 0 9px; flex: none; } #wx svg { width: 36px; height: 36px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 #wx div { margin-left: 7px; } #deg { display: block; font-size: 25px; font-weight: 600; line-height: 1.15; } #wx.wet svg { color: var(--blue); }
@@ -943,11 +928,7 @@ body.fuel #where, body.fuel #turn, body.fuel #trip, body.fuel #preview, body.reg
     <div id="trip" class="hide"><div><strong id="r-at"></strong><span>arrivée</span></div><div><strong id="r-min"></strong><span>restant</span></div><div><strong id="r-km"></strong><span>distance</span></div><button id="r-voice" aria-label="Couper la voix"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="w" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button><button id="r-stop" aria-label="Arrêter le guidage"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="view hide" id="dest"><form id="dform" action="#"><button type="button" id="dclose" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><input id="dq" class="field" type="search" placeholder="Adresse, ville, magasin…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></form><div id="dres"></div></div>
     <div class="view" id="v-music"><div id="mhead"><button id="mback" class="hide" aria-label="Retour aux playlists"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="mt">Mes playlists</h2><button id="link">Connecter un iPad</button></div><div id="plist"></div><div id="tracks" class="hide"></div></div>
-    <div class="view" id="v-video">
-      <div id="vhome"><div id="vh"><h2>Vidéo</h2><div id="vs" class="seg"><button data-v="youtube">YouTube</button><button data-v="twitch">Twitch</button></div></div><form id="vform" action="#"><input id="vq" class="field" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="submit" id="vok">Chercher</button></form><div id="vres"></div></div>
-      <div id="vplay" class="hide"><div id="vbar"><button id="vback" aria-label="Retour aux vidéos"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><strong id="vt"></strong><a id="vgo" target="_blank" rel="noopener"></a></div><div id="vbox"></div></div>
-    </div>
-    <div class="view" id="v-set"><h2>Réglages</h2><div class="row"><span>Version de Marco</span><strong id="ver">1.38</strong></div>
+    <div class="view" id="v-set"><h2>Réglages</h2><div class="row"><span>Version de Marco</span><strong id="ver">1.39</strong></div>
       <div class="row"><span id="upd">Mise à jour</span><button id="check">Vérifier</button></div></div>
   </div>
   <div id="dock">
@@ -955,7 +936,6 @@ body.fuel #where, body.fuel #turn, body.fuel #trip, body.fuel #preview, body.reg
     <button class="app" id="a-map" aria-label="Carte"><svg viewBox="0 0 24 24"><path d="M21 3L3 10.6v1.6l7.2 1.6L11.800 21h1.600z"/></svg></button>
     <button class="app" id="a-fuel" aria-label="Carburant"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4 5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v7h1a2 2 0 0 1 2 2v3.500a1 1 0 0 0 2 0V10l-2.700-2.700 1.300-1.300L20.700 9c.2.2.3.500.3.800v7.700a2.900 2.900 0 0 1-5.800 0V14H14v7H4zm2 0v5h6V5z"/></svg></button>
     <button class="app" id="a-music" aria-label="Musique"><svg viewBox="0 0 24 24"><path d="M9 4v10.600A3.500 3.500 0 1 0 11 17.700V8h7V4z"/></svg></button>
-    <button class="app" id="a-video" aria-label="Vidéo"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5 5h14a2.500 2.500 0 0 1 2.500 2.500v9A2.500 2.500 0 0 1 19 19H5a2.500 2.500 0 0 1-2.500-2.500v-9A2.500 2.500 0 0 1 5 5zm5 3.500v7l6-3.500z"/></svg></button>
     <button class="app" id="a-set" aria-label="Réglages"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M9.95 4.89L10.31 2.14L13.69 2.14L14.05 4.89L15.58 5.53L17.77 3.83L20.17 6.23L18.47 8.42L19.11 9.95L21.86 10.31L21.86 13.69L19.11 14.05L18.47 15.58L20.17 17.77L17.77 20.17L15.58 18.47L14.05 19.11L13.69 21.86L10.31 21.86L9.95 19.11L8.42 18.47L6.23 20.17L3.83 17.77L5.53 15.58L4.89 14.05L2.14 13.69L2.14 10.31L4.89 9.95L5.53 8.42L3.83 6.23L6.23 3.83L8.42 5.53zM12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 0 0 0-6.8z"/></svg></button>
     <div class="side" id="dr"><button id="state"><span id="from">Le son sort de</span><strong id="dev">…</strong></button><button id="theme" aria-label="Passer en mode jour ou nuit"><svg viewBox="0 0 24 24"><path id="thi" d=""/></svg></button></div>
   </div>
@@ -1641,7 +1621,7 @@ function Car3D(canvas, model) {
     if (!good) { track = []; }
     var sp = real ? c.speed : est ? est.s : null, head = typeof c.heading === 'number' && c.heading >= 0 ? c.heading : est ? est.h : null;
     spot = ll; set('pos', JSON.stringify(ll)); if (first) { theme(); weather(); setTimeout(loadFuel, 0); setTimeout(resume, 0); }
-    rolling(sp || 0); route.speed = sp || 0; route.head = head === null ? undefined : head;
+    route.speed = sp || 0; route.head = head === null ? undefined : head;
     var vis = good && nav && guide(ll, sp || 0, c.accuracy) || ll; if (vis !== ll) { head = (nav.head * 180 / Math.PI + 360) % 360; }
     if (!me) {
       halo = L.circle(ll, { radius: c.accuracy, stroke: false, fillColor: '#2f6fed', fillOpacity: .14, interactive: false }).addTo(map);
@@ -1969,76 +1949,13 @@ function Car3D(canvas, model) {
   // Marco relancee en plein trajet : on repropose la meme destination
   function resume() { var d = null; try { d = JSON.parse(get('dest')); } catch (e) {} if (d && Date.now() - d.at < 5400000 && !nav && !demo) { route(d.d); } }
 
-  // --- Video, a l'arret seulement : lecteurs officiels de YouTube et Twitch dans Marco, et le site complet en secours.
-  // La recherche YouTube passe par le relais (/youtube), qui garde la cle Google ; sans cle, elle s'ouvre sur le site
-  var film = null, vmode = get('vmode') === 'twitch' ? 'twitch' : 'youtube', vseen = [], ytOk = null, vAsk = 0;
-  try { vseen = JSON.parse(get('videos')) || []; } catch (e) {}
-  var SITE = { youtube: 'https://m.youtube.com/', twitch: 'https://m.twitch.tv/' }, NAME = { youtube: 'YouTube', twitch: 'Twitch' };
-  function outside(txt, url, cls) { var a = el('a', cls, txt); a.href = url; a.target = '_blank'; a.rel = 'noopener'; return a; }
-  function ytId(t) { var m = /(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live)\/)([\w-]{11})(?![\w-])/.exec(t); return m && m[1]; }
-  function twId(t) { // chaine, ou video en differe
-    var m = /twitch\.tv\/videos\/(\d+)/.exec(t); if (m) { return 'v' + m[1]; }
-    t = t.trim().replace(/^.*twitch\.tv\//, '').replace(/[\/?].*$/, '').replace(/^@/, '').replace(/\s+/g, '').toLowerCase(); return /^\w{3,25}$/.test(t) ? t : null;
-  }
-  function vrow(x, sub, img) {
-    var b = el('button', 'vr'), i = el('i'), s = el('span'); if (img) { i.style.backgroundImage = 'url("' + img + '")'; } else { i.innerHTML = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>'; }
-    s.appendChild(el('b', '', x.name)); if (sub) { s.appendChild(el('small', '', sub)); } b.appendChild(i); b.appendChild(s); b.onclick = function () { play2(x); }; $('vres').appendChild(b);
-  }
-  function ytImg(id) { return 'https://i.ytimg.com/vi/' + encodeURIComponent(id) + '/mqdefault.jpg'; }
-  function vhome() {
-    [].forEach.call($('vs').children, function (b) { b.classList[b.getAttribute('data-v') === vmode ? 'add' : 'remove']('on'); });
-    $('vq').placeholder = vmode === 'youtube' ? 'Chercher une vidéo, ou coller un lien' : 'Nom de la chaîne Twitch'; $('vres').textContent = '';
-    var l = vseen.filter(function (x) { return x.kind === vmode; });
-    l.forEach(function (x) { vrow(x, x.by, vmode === 'youtube' ? ytImg(x.id) : null); });
-    if (!l.length) { $('vres').appendChild(el('p', '', vmode === 'youtube' ? 'Tes dernières vidéos apparaîtront ici.' : 'Tape le nom d\'une chaîne : elle restera ici pour la prochaine fois.')); }
-    $('vres').appendChild(outside('Ouvrir le site ' + NAME[vmode], SITE[vmode], 'vout'));
-  }
-  function openVideo() {
-    vhome();
-    if (ytOk === null && RELAY) { ytOk = false; timed(fetch('https://' + RELAY + '/youtube')).then(function (r) { ytOk = r.status === 200; }).catch(function () { ytOk = null; }); }
-  }
-  function vsearch() {
-    var q = $('vq').value.trim(), id = ++vAsk; $('vq').blur(); if (!q) { vhome(); return; }
-    if (vmode === 'twitch') { var c = twId(q); if (c) { play2({ kind: 'twitch', id: c, name: c.charAt(0) === 'v' && /^v\d+$/.test(c) ? 'Vidéo Twitch' : c }); } else { toast('Ce nom de chaîne ne va pas. Écris-le comme sur Twitch.'); } return; }
-    var y = ytId(q); if (y) { play2({ kind: 'youtube', id: y, name: 'Vidéo YouTube' }); return; }
-    var site = SITE.youtube + 'results?search_query=' + encodeURIComponent(q); $('vres').textContent = '';
-    if (!ytOk) { $('vres').appendChild(outside('Voir « ' + q + ' » sur YouTube', site, 'vout main')); $('vres').appendChild(el('p', '', "Le site s'ouvre par-dessus Marco. Touche OK en haut pour revenir.")); return; }
-    $('vres').appendChild(el('p', '', 'Recherche…'));
-    timed(fetch('https://' + RELAY + '/youtube?q=' + encodeURIComponent(q))).then(function (r) { if (!r.ok) { throw new Error('youtube'); } return r.json(); }).then(function (l) {
-      if (id !== vAsk) { return; } $('vres').textContent = '';
-      l.forEach(function (x) { vrow({ kind: 'youtube', id: x.id, name: x.name, by: x.by }, x.by, ytImg(x.id)); });
-      if (!l.length) { $('vres').appendChild(el('p', '', 'Rien trouvé.')); } $('vres').appendChild(outside('Voir sur le site YouTube', site, 'vout'));
-    }).catch(function () { if (id !== vAsk) { return; } $('vres').textContent = ''; $('vres').appendChild(el('p', '', 'La recherche ne répond pas. Essaie sur le site.')); $('vres').appendChild(outside('Voir « ' + q + ' » sur YouTube', site, 'vout main')); });
-  }
-  function play2(x) {
-    if (route.speed > 2.2) { toast('Les vidéos marchent seulement à l\'arrêt.'); return; }
-    if (playing) { $('play').onclick(); }
-    vseen = [x].concat(vseen.filter(function (o) { return o.kind !== x.kind || o.id !== x.id; })).slice(0, 16); set('videos', JSON.stringify(vseen));
-    film = x; var f = el('iframe'), v = /^v\d+$/.test(x.id);
-    f.setAttribute('allow', 'autoplay; fullscreen'); f.setAttribute('allowfullscreen', ''); f.setAttribute('webkitallowfullscreen', '');
-    f.src = x.kind === 'youtube' ? 'https://www.youtube.com/embed/' + x.id + '?playsinline=1&autoplay=1&rel=0&hl=fr' : 'https://player.twitch.tv/?' + (v ? 'video=' : 'channel=') + x.id + '&parent=' + location.hostname + '&autoplay=true';
-    $('vbox').textContent = ''; $('vbox').appendChild(f); $('vt').textContent = x.name;
-    $('vgo').href = x.kind === 'youtube' ? SITE.youtube + 'watch?v=' + x.id : SITE.twitch + (v ? 'videos/' + x.id.slice(1) : x.id); $('vgo').textContent = 'Ouvrir sur ' + NAME[x.kind];
-    show('vhome', false); show('vplay', true);
-    if (x.kind === 'youtube' && x.name === 'Vidéo YouTube') { // titre d'un lien colle
-      timed(fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + x.id))).then(function (r) { return r.json(); }).then(function (o) { if (o.title) { x.name = o.title; x.by = o.author_name; set('videos', JSON.stringify(vseen)); if (film === x) { $('vt').textContent = o.title; } } }).catch(function () {});
-    }
-  }
-  function closeFilm() { if (!film) { return; } film = null; $('vbox').textContent = ''; show('vplay', false); show('vhome', true); vhome(); } // retirer le lecteur coupe aussi le son
-  function rolling(v) { if (film && v > 2.2) { closeFilm(); toast('Vidéo arrêtée : la voiture roule.'); } }
-  $('vback').onclick = closeFilm;
-  $('vform').onsubmit = function (e) { e.preventDefault(); vsearch(); };
-  $('vq').addEventListener('blur', function () { setTimeout(function () { window.scrollTo(0, 0); }, 50); });
-  [].forEach.call($('vs').children, function (b) { b.onclick = function () { vmode = b.getAttribute('data-v'); set('vmode', vmode); $('vq').value = ''; vAsk++; vhome(); }; });
-
   // --- Barre d'applis : pour en ajouter une, un bouton .app et une vue .view
   var view = null;
   function open(v) { // Carburant est la vue Carte, avec la liste a la place de la voiture
     var f = v === 'fuel', reg = v === 'set', was = inFuel(); view = f || reg ? 'map' : v;
     document.body.setAttribute('data-view', view); document.body.classList[f ? 'add' : 'remove']('fuel'); document.body.classList[reg ? 'add' : 'remove']('reg'); set('view', v);
-    ['map', 'fuel', 'music', 'video', 'set'].forEach(function (x) { $('a-' + x).classList[x === v ? 'add' : 'remove']('on'); });
+    ['map', 'fuel', 'music', 'set'].forEach(function (x) { $('a-' + x).classList[x === v ? 'add' : 'remove']('on'); });
     if (was && !f) { follow = refit = true; $('center').classList.add('on'); }
-    if (view !== 'video') { closeFilm(); } else { openVideo(); return; }
     if (view !== 'map') { playlists(); return; }
     initMap();
     if (f) {
@@ -2047,7 +1964,6 @@ function Car3D(canvas, model) {
     if (fLayer) { fLayer.remove(); }
     if (car) { car.draw(); } if (nav && !nav.going && !$('preview').classList.contains('hide')) { free(); fit(); } else if (follow && spot) { orient(); map.setView(ahead(spot), refit ? 16 : map.getZoom()); } refit = false; if (nav && nav.going && spot) { guide(spot, route.speed || 0, 20); }
   }
-  $('a-video').onclick = function () { if (view === 'video') { closeFilm(); } open('video'); };
   $('a-set').onclick = function () { open('set'); };
   $('a-fuel').onclick = function () { open('fuel'); };
   $('a-map').onclick = function () { open('map'); };
@@ -2058,7 +1974,7 @@ function Car3D(canvas, model) {
   $('here').onclick = function () { show('inst', false); adopt(key); };
 
   document.addEventListener('touchmove', function (e) {
-    if (!$('plist').contains(e.target) && !$('tracks').contains(e.target) && !$('fl').contains(e.target) && !$('fk').contains(e.target) && !$('dres').contains(e.target) && !$('vres').contains(e.target)) { e.preventDefault(); }
+    if (!$('plist').contains(e.target) && !$('tracks').contains(e.target) && !$('fl').contains(e.target) && !$('fk').contains(e.target) && !$('dres').contains(e.target)) { e.preventDefault(); }
   }, { passive: false });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { clock(); poll(0); theme(); sky(); weather(); relay(); version(); if (map) { locate(); } } });
 
@@ -2171,7 +2087,7 @@ function Car3D(canvas, model) {
   }
   function version(hand) {
     hand = hand === true;
-    if (demo || pulling || (nav && !hand) || film || document.hidden || (!hand && (Date.now() - askedAt < 20000 || parseInt($('kmh').textContent, 10) > 3))) { return; }
+    if (demo || pulling || (nav && !hand) || document.hidden || (!hand && (Date.now() - askedAt < 20000 || parseInt($('kmh').textContent, 10) > 3))) { return; }
     checked = pulling = true; askedAt = Date.now(); if (hand) { news('Vérification…'); }
     var mine = document.querySelector('meta[name=version]').content, next;
     pull('version.txt', 15000).then(function (t) {
@@ -2186,6 +2102,7 @@ function Car3D(canvas, model) {
     }).catch(function (e) { pulling = checked = false; news('Échec : ' + e.message + '. Nouvel essai dans une minute.'); });
   }
   $('check').onclick = function () { version(true); };
+  ['videos', 'vmode'].forEach(function (k) { set(k, null); }); // restes d'une appli retiree
   setInterval(function () { version(); }, 60000);
   // iOS 12 oublie parfois visibilitychange dans une appli de l'ecran d'accueil
   window.addEventListener('pageshow', function () { version(); }); window.addEventListener('focus', function () { version(); });
