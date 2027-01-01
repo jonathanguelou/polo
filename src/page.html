@@ -71,8 +71,10 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 #v-music, [data-view=music] #v-map { display: none; }
 [data-view=music] #v-music { display: flex; flex-direction: column; }
 .leaflet-container { background: var(--land); }
-.leaflet-container .leaflet-control-attribution { background: var(--pop); color: var(--soft); }
+#attr { position: absolute; right: 0; bottom: 0; z-index: 1; pointer-events: none; padding: 1px 6px; font-size: 12px; line-height: 1.4; background: var(--pop); color: var(--soft); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+#v-map { overflow: hidden; }
 #map { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: var(--land); z-index: 0; }
+#cap svg { stroke: none; } #needle { fill: #d6304a; } #tail { fill: var(--soft); }
 #mbs { position: absolute; top: 16px; right: 16px; z-index: 1; background: var(--pop); border-radius: 18px; overflow: hidden; }
 .mb { display: block; width: 68px; height: 68px; }
 .mb svg { width: 32px; height: 32px; display: block; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
@@ -125,7 +127,6 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 #qrbox { background: #fff; padding: 20px; border-radius: 16px; }
 #qrbox img { display: block; width: 46vh; height: 46vh; max-width: 80vw; max-height: 80vw; image-rendering: pixelated; }
 #toast { position: fixed; left: 50%; bottom: 116px; z-index: 3; width: 620px; max-width: 92%; margin-left: -310px; background: var(--ink); color: var(--inv); font-size: 22px; line-height: 1.35; padding: 20px 28px; border-radius: 20px; text-align: center; }
-.leaflet-control-attribution { font-size: 12px; }
 @media (orientation: portrait) {
   #main { left: 0; bottom: 386px; }
   #left { top: auto; width: 100%; height: 290px; }
@@ -269,10 +270,12 @@ body.fuel #where, body.fuel #turn, body.fuel #trip, body.fuel #preview, body.reg
         <button id="demo" class="hide">Démo, tout est simulé. Quitter</button>
         <div id="gps" class="hide"></div>
       </div>
+      <div id="attr">© OpenStreetMap, météo Open-Meteo, prix data.economie.gouv.fr, route Valhalla</div>
       <div id="mbs">
         <button class="mb on" id="center" aria-label="Me suivre"><svg viewBox="0 0 24 24"><path d="M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
         <button class="mb" id="zin" aria-label="Zoomer"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
         <button class="mb" id="zout" aria-label="Dézoomer"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <button class="mb" id="cap"><svg viewBox="0 0 24 24"><path id="needle" d="M12 3l4.500 9h-9z"/><path id="tail" d="M12 21l4.500-9h-9z"/></svg></button>
       </div>
     </div>
     <div id="preview" class="hide"><div class="pv"><strong id="p-name"></strong><span id="p-sub"></span></div><button id="p-no">Annuler</button><button id="go2">Y aller</button></div>
@@ -644,11 +647,11 @@ body.fuel #where, body.fuel #turn, body.fuel #trip, body.fuel #preview, body.reg
     if (map) { map.invalidateSize(false); return; }
     var last = null; try { last = JSON.parse(get('pos')); } catch (e) {}
     map = L.map('map', { zoomControl: false, fadeAnimation: false, attributionControl: false });
-    L.control.attribution({ prefix: false }).addTo(map);
-    tiles = new Tiles('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, keepBuffer: 1, crossOrigin: 'anonymous', attribution: '© OpenStreetMap, météo Open-Meteo, prix data.economie.gouv.fr, route Valhalla' }).addTo(map);
+    tiles = new Tiles('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, keepBuffer: 1, crossOrigin: 'anonymous' }).addTo(map);
     if (last) { map.setView(last, 16); } else { map.setView([46.6, 2.4], 6); }
     map.on('zoomstart viewreset', function () { glide(0); });
     map.on('dragstart', function () { follow = false; freeAt = Date.now(); $('center').classList.remove('on'); });
+    swipe();
     locate();
   }
   // --- GPS de l'iPhone : Traccar Client envoie sa position chaque seconde au relais (dossier relais/), qui la pousse ici.
@@ -822,6 +825,47 @@ body.fuel #where, body.fuel #turn, body.fuel #trip, body.fuel #preview, body.reg
     if (seen && Date.now() - seen > (phone() ? 26000 : 15000)) { seen = 0; track = []; from = null; $('kmh').textContent = '–'; signal('mid', 'En attente'); }
   }
   setInterval(stale, 3000);
+  // --- Carte dans le sens de la marche. En tournant, un rectangle laisserait des coins vides : la carte devient un carre plus grand,
+  // centre sur la voiture, qui tourne autour d'elle. Leaflet ne sait pas suivre un doigt sur une carte tournee : au premier glissement, retour au nord
+  var up = false, northUp = get('cap') === 'nord', course = null, turned = 0;
+  function spin(id, a, o) { var e = $(id); if (!e) { return; } e.style.webkitTransition = e.style.transition = spin.now ? 'none' : 'transform .9s linear'; if (o) { e.style.transformOrigin = o; } e.style.webkitTransform = e.style.transform = 'rotate(' + a + 'deg)'; }
+  function turn(now) { // angles cumules, pour toujours tourner par le plus court chemin
+    if (course === null) { return; }
+    var d = ((course - turned) % 360 + 540) % 360 - 180; if (Math.abs(d) < 3 && !now) { return; } turned += d; spin.now = now;
+    spin('arrow', turned); spin('needle', up ? -turned : 0, '12px 12px'); spin('tail', up ? -turned : 0, '12px 12px');
+    if (up) { spin('map', -turned); } spin('flag', up ? turned : 0, '22px 54px');
+  }
+  function level(on) {
+    if (on === up || !map) { return; }
+    var v = $('v-map'), W = v.clientWidth, H = v.clientHeight, x = W / 2, y = Math.max(H * .5, Math.min(H * .7, H - 190)), s = $('map').style, at = me ? me.getLatLng() : map.getCenter(), z = map.getZoom(); if (!W) { return; }
+    up = on; glide(0); map.stop();
+    if (on) { var R = Math.ceil(Math.sqrt(x * x + Math.max(y, H - y) * Math.max(y, H - y))) + 4; s.left = Math.round(x - R) + 'px'; s.top = Math.round(y - R) + 'px'; s.width = s.height = 2 * R + 'px'; s.right = s.bottom = 'auto'; }
+    else { s.left = s.top = s.right = s.bottom = s.width = s.height = ''; s.transition = s.webkitTransition = 'none'; s.transform = s.webkitTransform = ''; }
+    map.options.touchZoom = map.options.doubleClickZoom = map.options.scrollWheelZoom = on ? 'center' : true; map.dragging[on ? 'disable' : 'enable']();
+    map.invalidateSize({ pan: false, animate: false });
+    if (!on) { var p = map.project(at, z); at = map.unproject([p.x + W / 2 - x, p.y + H / 2 - y], z); }
+    map.setView(at, z, { animate: false }); turn(true); compass();
+  }
+  function orient() { if (view === 'map' && map) { level(follow && !northUp && !inFuel() && course !== null); } }
+  function compass() { $('cap').setAttribute('aria-label', northUp ? 'Tourner la carte dans le sens de la marche' : 'Garder le nord en haut'); $('cap').style.opacity = northUp ? .55 : 1; }
+  $('cap').onclick = function () {
+    northUp = !northUp; set('cap', northUp ? 'nord' : 'marche'); compass(); toast(northUp ? 'Nord en haut.' : 'Carte dans le sens de la marche.');
+    if (!northUp && !inFuel()) { follow = true; $('center').classList.add('on'); } orient(); if (follow && spot) { map.setView(ahead(me ? me.getLatLng() : spot), map.getZoom(), { animate: false }); }
+  }; compass();
+  window.addEventListener('resize', function () { if (up && view === 'map') { level(false); orient(); } });
+  function swipe() {
+    var m = $('map'), at = null, pan = false;
+    function pt(e) { var t = e.touches ? e.touches[0] : e; return [t.clientX, t.clientY]; }
+    function down(e) { at = up && (!e.touches || e.touches.length === 1) ? pt(e) : null; pan = false; }
+    function drag(e) {
+      if (!at) { return; } if (e.touches && e.touches.length > 1) { at = null; return; }
+      var p = pt(e), dx = p[0] - at[0], dy = p[1] - at[1]; if (!pan && dx * dx + dy * dy < 144) { return; }
+      if (!pan) { pan = true; freeAt = Date.now(); free(); map.dragging.disable(); } map.panBy([-dx, -dy], { animate: false }); at = p;
+    }
+    function off() { if (pan) { map.dragging.enable(); freeAt = Date.now(); } at = null; pan = false; }
+    m.addEventListener('touchstart', down); m.addEventListener('touchmove', drag); m.addEventListener('touchend', off); m.addEventListener('touchcancel', off);
+    m.addEventListener('mousedown', down); window.addEventListener('mousemove', drag); window.addEventListener('mouseup', off);
+  }
   function glide(sec) { if (me && me._icon) { me._icon.style.transition = sec ? 'transform ' + sec + 's linear' : ''; } }
 
   function moved(p, far) {
@@ -839,10 +883,11 @@ body.fuel #where, body.fuel #turn, body.fuel #trip, body.fuel #preview, body.reg
         html: '<svg id="arrow" viewBox="0 0 48 48" width="48" height="48"><circle cx="24" cy="24" r="21" fill="#2f6fed" stroke="#fff" stroke-width="4"/><path id="adir" d="M24 11l9 23-9-5-9 5z" fill="#fff"/></svg>' }) }).addTo(map);
     }
     // La carte et la fleche glissent ensemble jusqu'a la position suivante, au lieu d'avancer par a-coups
+    var dir = head !== null && sp !== null && sp > (real ? 1 : 2.5); if (dir) { course = vis !== ll ? bearing() : head; }
+    if (!first) { orient(); }
     var flow = follow && view === 'map' && !first && map.getBounds().contains(vis) ? gap : 0;
     glide(flow); me.setLatLng(vis); halo.setLatLng(vis).setRadius(good ? 0 : c.accuracy);
-    var dir = head !== null && sp !== null && sp > (real ? 1 : 2.5);
-    if (dir) { $('arrow').style.webkitTransform = $('arrow').style.transform = 'rotate(' + head + 'deg)'; }
+    if (dir) { turn(); }
     $('adir').setAttribute('visibility', dir ? 'visible' : 'hidden');
     pill(good ? '' : 'Position approximative, à ' + (c.accuracy < 1000 ? Math.round(c.accuracy) + ' m' : Math.round(c.accuracy / 1000) + ' km') + ' près');
     $('kmh').textContent = sp !== null ? Math.round(sp * 3.6) : '–';
@@ -857,7 +902,7 @@ body.fuel #where, body.fuel #turn, body.fuel #trip, body.fuel #preview, body.reg
   }
   $('center').onclick = function () {
     follow = true; $('center').classList.add('on');
-    autoZoom = true; if (spot) { map.setView(ahead(spot), Math.max(map.getZoom(), 15)); } else { locate(); }
+    autoZoom = true; if (spot) { orient(); map.setView(ahead(spot), Math.max(map.getZoom(), 15)); } else { locate(); }
   };
   $('zin').onclick = function () { autoZoom = false; map.zoomIn(); };
   $('zout').onclick = function () { autoZoom = false; map.zoomOut(); };
@@ -908,7 +953,7 @@ body.fuel #where, body.fuel #turn, body.fuel #trip, body.fuel #preview, body.reg
     if (fFit && map) { fFit = false; glide(0); var z = l.slice(0, 5).map(function (s) { return s.ll; }), p = place(); if (p) { z.push(p); } map.fitBounds(z, { paddingTopLeft: [60, 80], paddingBottomRight: [100, 40], maxZoom: 15, animate: false }); }
   }
   function pick(s) { fSel = fSel === s.id ? null : s.id; drawFuel(); if (fSel) { free(); glide(0); map.setView(s.ll, Math.max(map.getZoom(), 14), { animate: false }); } }
-  function free() { follow = false; $('center').classList.remove('on'); }
+  function free() { follow = false; $('center').classList.remove('on'); orient(); }
   function loadFuel() {
     if (!inFuel() || document.hidden) { return; }
     var p = place(); if (!p) { fuelNote("J'attends ta position pour chercher les stations."); return; }
@@ -971,7 +1016,7 @@ body.fuel #where, body.fuel #turn, body.fuel #trip, body.fuel #preview, body.reg
       if (!fLayer) { fLayer = L.layerGroup(); } fLayer.addTo(map); free(); fFit = true; if (!was) { fSel = null; } loadFuel(); drawFuel(); return;
     }
     if (fLayer) { fLayer.remove(); }
-    if (car) { car.draw(); } if (nav && !nav.going && !$('preview').classList.contains('hide')) { free(); fit(); } else if (follow && spot) { map.setView(ahead(spot), refit ? 16 : map.getZoom()); } refit = false; if (nav && nav.going && spot) { guide(spot, route.speed || 0, 20); }
+    if (car) { car.draw(); } if (nav && !nav.going && !$('preview').classList.contains('hide')) { free(); fit(); } else if (follow && spot) { orient(); map.setView(ahead(spot), refit ? 16 : map.getZoom()); } refit = false; if (nav && nav.going && spot) { guide(spot, route.speed || 0, 20); }
   }
   $('a-video').onclick = function () { if (view === 'video') { closeFilm(); } open('video'); };
   $('a-set').onclick = function () { open('set'); };
@@ -1040,7 +1085,7 @@ body.fuel #where, body.fuel #turn, body.fuel #trip, body.fuel #preview, body.reg
       item: { uri: 'demo' + dt.i, name: t[0], duration_ms: t[2] * 1000, artists: [{ name: t[1] }] } });
   }
   function startDemo() {
-    demo = true; if (ws) { ws.onclose = null; ws.close(); ws = null; } show('login', false); show('demo', true); trip = { m: 0, s: 0, t: 0 }; from = null; spot = null; follow = true; stations = null; brands = {};
+    demo = true; if (ws) { ws.onclose = null; ws.close(); ws = null; } show('login', false); show('demo', true); trip = { m: 0, s: 0, t: 0 }; from = null; spot = null; course = null; follow = true; stations = null; brands = {};
     if (watch !== null) { navigator.geolocation.clearWatch(watch); watch = null; }
     var a = 0, v = 0, n = 0, R = 420, sim = {};
     function go() {

@@ -68,7 +68,7 @@
   function draw() {
     if (!map) { return; }
     if (!line) {
-      var rd = L.svg({ padding: .4 });
+      var rd = L.svg({ padding: .15 });
       casing = L.polyline([], { renderer: rd, weight: 15, color: '#fff', opacity: 1, lineCap: 'round', lineJoin: 'round', interactive: false, className: 'rcase' });
       line = L.polyline([], { renderer: rd, weight: 9, color: '#2f6fed', opacity: 1, lineCap: 'round', lineJoin: 'round', interactive: false, className: 'rline' });
       pin = L.marker([0, 0], { interactive: false, icon: L.divIcon({ className: '', iconSize: [44, 56], iconAnchor: [22, 54], html: '<svg id="flag" viewBox="0 0 44 56" width="44" height="56"><path d="M22 54C10 38 3 30 3 21a19 19 0 0 1 38 0c0 9-7 17-19 33z"/><circle cx="22" cy="21" r="7"/></svg>' }) });
@@ -135,9 +135,12 @@
     }
     return s.ll;
   }
+  // Cap lu un peu en avant sur la route : la carte commence a tourner juste avant le virage
+  function along(m) { var n = nav, i = n.seg; while (i > 0 && n.cum[i] > m) { i--; } while (i < n.pts.length - 2 && n.cum[i + 1] < m) { i++; } var w = Math.max(0, Math.min(1, (m - n.cum[i]) / Math.max(.1, n.cum[i + 1] - n.cum[i]))), a = n.pts[i], b = n.pts[i + 1]; return [a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w]; }
+  function bearing() { var a = along(Math.max(0, nav.prog - 4)), b = along(Math.min(nav.total, nav.prog + 16)); if (dist(a, b) < 2) { return (nav.head * 180 / Math.PI + 360) % 360; } return (Math.atan2((b[1] - a[1]) * Math.cos(a[0] * Math.PI / 180), b[0] - a[0]) * 180 / Math.PI + 360) % 360; }
   // En guidage, la voiture laisse de la place devant elle
   function ahead(ll, z) {
-    if (!nav || !nav.going || nav.head === undefined) { return ll; }
+    if (up || !nav || !nav.going || nav.head === undefined) { return ll; } // carte tournee : la voiture est deja placee en bas
     z = z || map.getZoom(); var s = map.getSize(), p = map.project(ll, z);
     return map.unproject([p.x + Math.sin(nav.head) * s.x * .2, p.y - Math.cos(nav.head) * s.y * .2], z);
   }
